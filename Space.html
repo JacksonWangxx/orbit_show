@@ -4596,6 +4596,1507 @@ body.motion-off.wallpaper-paused #spaceFx {
 
 </style>
 </head>
+<style id="vis-upgrade">
+/* ==========================================================================
+   ORBIT · 布局美学与可视化升级
+   ========================================================================== */
+#orbitView {
+  max-width: 1560px;
+}
+#orbitView .mission-hero {
+  min-height: 118px;
+  padding: 20px 26px;
+  margin-bottom: 14px;
+}
+#orbitView .mission-overview {
+  margin-bottom: 16px;
+}
+#orbitView .overview-card {
+  min-height: 112px;
+  padding: 15px 18px;
+}
+#orbitView .orbit-workbench {
+  grid-template-columns: minmax(336px, 380px) minmax(0, 1fr);
+  gap: 18px;
+}
+#orbitView .settings-column,
+#orbitView .analysis-column {
+  gap: 16px;
+}
+/* 修复卫星库搜索框被挤压的问题，让工具栏层次更清晰 */
+#orbitView .sat-toolbar {
+  gap: 7px;
+  padding: 10px;
+}
+#orbitView .sat-toolbar .sat-search {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+#orbitView .sat-toolbar .group-filter {
+  flex: 1 1 130px;
+  max-width: none;
+}
+#orbitView .sat-toolbar .add-sat-details {
+  flex: 1 1 100%;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+/* 表格选中行与表头质感 */
+#orbitView .table-shell {
+  max-height: 520px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#orbitView .table-shell thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgba(14, 22, 36, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+#orbitView .pass-row {
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+#orbitView .pass-row.tr-selected {
+  background: linear-gradient(90deg, rgba(100, 210, 255, 0.16), rgba(10, 132, 255, 0.06)) !important;
+  box-shadow: inset 3px 0 0 #64d2ff;
+}
+#orbitView .opportunity-card {
+  transition: transform 0.25s var(--spring), border-color 0.25s, box-shadow 0.25s;
+}
+#orbitView .opportunity-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(100, 210, 255, 0.36);
+  box-shadow: 0 14px 28px -18px rgba(56, 189, 248, 0.55);
+}
+
+#orbitView #timelinePanel,
+#orbitView #visPanel {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(56, 189, 248, 0.11), transparent 55%),
+    radial-gradient(90% 60% at 0% 100%, rgba(191, 90, 242, 0.08), transparent 60%),
+    linear-gradient(160deg, rgba(36, 40, 54, 0.62), rgba(12, 14, 22, 0.58));
+}
+#orbitView #timelinePanel::after,
+#orbitView #visPanel::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(100, 210, 255, 0.55), rgba(191, 90, 242, 0.45), transparent);
+  pointer-events: none;
+}
+
+/* —— 仰角色带 —— */
+.el-ramp {
+  display: inline-block;
+  width: 86px;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #3b82f6, #38bdf8 22%, #4ade80 45%, #facc15 70%, #fb923c);
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+}
+.el-ramp-sm { width: 26px; height: 5px; }
+
+/* —— 时间线 —— */
+#orbitView .tl-legend {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mac-ink-3);
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#orbitView .tl-wrap {
+  position: relative;
+  max-height: 380px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(56, 189, 248, 0.07), transparent 60%),
+    linear-gradient(180deg, rgba(8, 18, 34, 0.7), rgba(4, 9, 18, 0.72));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+  scrollbar-width: thin;
+}
+#orbitView #tlCanvas { display: block; touch-action: pan-y; }
+#orbitView #tlCanvas.is-hit { cursor: pointer; }
+
+/* —— 模式指示 —— */
+#orbitView .vis-mode-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  background: rgba(250, 204, 21, 0.1);
+  color: #ffe58a;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
+}
+#orbitView .vis-mode-pill i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+#orbitView .vis-mode-pill[data-mode="live"] { border-color: rgba(48, 209, 88, 0.4); background: rgba(48, 209, 88, 0.12); color: #7ef0a0; }
+#orbitView .vis-mode-pill[data-mode="live"] i { animation: visPulse 1.1s ease-in-out infinite; }
+#orbitView .vis-mode-pill[data-mode="hover"] { border-color: rgba(255, 255, 255, 0.26); background: rgba(255, 255, 255, 0.08); color: #f2f6ff; }
+@keyframes visPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
+
+/* —— 布局 —— */
+#orbitView .vis-title-cap {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  font-size: 12px;
+  border-left-width: 3px;
+  background: linear-gradient(90deg, rgba(100, 210, 255, 0.09), rgba(255, 255, 255, 0.025) 60%);
+}
+#orbitView .vis-grid {
+  grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+#orbitView #skyCol { display: flex; flex-direction: column; min-width: 0; }
+#orbitView #elCol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#orbitView #elCol .vis-note { margin-top: 0; }
+#orbitView .vis-sky-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(56, 189, 248, 0.1), transparent 62%),
+    linear-gradient(180deg, rgba(8, 18, 34, 0.62), rgba(3, 8, 16, 0.7));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 22px 48px -30px rgba(0, 0, 0, 0.95);
+}
+#orbitView .vis-sky-wrap #skyCanvas { border: 0; border-radius: 0; box-shadow: none; }
+#orbitView .vis-sub-cap { font-size: 11px; border-left-color: #bf5af2; }
+#orbitView #elCanvas { border-radius: 16px; }
+
+/* —— 遥测读数卡 —— */
+#orbitView .vis-telemetry {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#orbitView .tm-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tone) 16%, transparent), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.3s var(--spring), border-color 0.3s;
+}
+#orbitView .tm-card::before {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; top: 0;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, var(--tone), transparent);
+  opacity: 0.85;
+}
+#orbitView .tm-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tone) 45%, transparent); }
+#orbitView .tm-gauge { flex: 0 0 auto; width: 34px; height: 34px; }
+#orbitView .tm-gauge svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#orbitView .tm-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 3.5; }
+#orbitView .tm-fill {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 106.8;
+  stroke-dashoffset: 106.8;
+  transform: rotate(-90deg);
+  transform-origin: 22px 22px;
+  filter: drop-shadow(0 0 4px var(--tone));
+  transition: stroke-dashoffset 0.22s var(--ease-out), stroke 0.3s;
+}
+#orbitView .tm-ticks path { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.4; stroke-linecap: round; }
+#orbitView .tm-needle-g { transform-origin: 22px 22px; transition: transform 0.22s var(--ease-out); }
+#orbitView .tm-needle { fill: var(--tone); filter: drop-shadow(0 0 3px var(--tone)); }
+#orbitView .tm-needle-tail { fill: rgba(255, 255, 255, 0.28); }
+#orbitView .tm-hub { fill: #e8f6ff; }
+#orbitView .tm-bars { display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding: 6px 2px; }
+#orbitView .tm-bars span {
+  width: 5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.25s, box-shadow 0.25s;
+}
+#orbitView .tm-bars span:nth-child(1) { height: 22%; }
+#orbitView .tm-bars span:nth-child(2) { height: 40%; }
+#orbitView .tm-bars span:nth-child(3) { height: 58%; }
+#orbitView .tm-bars span:nth-child(4) { height: 78%; }
+#orbitView .tm-bars span:nth-child(5) { height: 100%; }
+#orbitView .tm-bars span.on { background: var(--tone); box-shadow: 0 0 8px var(--tone); }
+#orbitView .tm-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#orbitView .tm-label {
+  overflow: hidden;
+  color: var(--mac-ink-3);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#orbitView .tm-value {
+  overflow: hidden;
+  color: var(--mac-ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#orbitView .tm-value small { margin-left: 2px; color: var(--mac-ink-3); font-size: 10px; font-weight: 500; }
+
+/* —— 播放控制条 —— */
+#orbitView .vis-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+#orbitView #btnPlay {
+  min-width: 128px;
+  border-color: rgba(100, 210, 255, 0.42);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(10, 132, 255, 0.36));
+  color: #fff;
+  box-shadow: 0 10px 24px -14px rgba(56, 189, 248, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+#orbitView #btnPlay::before { content: "▶"; margin-right: 7px; font-size: 10px; }
+#orbitView #btnPlay.is-playing::before { content: "❚❚"; letter-spacing: -1px; }
+#orbitView .vis-speed {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.25);
+}
+#orbitView .vis-speed button {
+  min-height: 0;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mac-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  box-shadow: none;
+}
+#orbitView .vis-speed button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); box-shadow: none; transform: none; }
+#orbitView .vis-speed button.active { background: rgba(100, 210, 255, 0.2); color: #c8f1ff; box-shadow: inset 0 0 0 1px rgba(100, 210, 255, 0.35); }
+#orbitView #visTime { color: #9ed4f7; font-family: var(--font-mono); font-size: 11.5px; }
+#orbitView .vis-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+#orbitView .lg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--mac-ink-2);
+  font-size: 10.5px;
+}
+#orbitView .lg-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+#orbitView .lg-dia { width: 7px; height: 7px; background: #facc15; transform: rotate(45deg); box-shadow: 0 0 6px rgba(250, 204, 21, 0.7); }
+#orbitView .lg-mask {
+  width: 10px; height: 8px; border-radius: 2px;
+  border: 1px dashed rgba(248, 113, 113, 0.8);
+  background: rgba(248, 113, 113, 0.18);
+}
+
+/* —— 空状态雷达 —— */
+#orbitView .vis-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 34px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.022);
+}
+#orbitView .vis-empty-radar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid rgba(100, 210, 255, 0.35);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 31%, rgba(100, 210, 255, 0.18) 32%, transparent 33%, transparent 64%, rgba(100, 210, 255, 0.18) 65%, transparent 66%),
+    linear-gradient(rgba(100, 210, 255, 0.14), rgba(100, 210, 255, 0.14)) center / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(100, 210, 255, 0.14), rgba(100, 210, 255, 0.14)) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(16, 44, 76, 0.8), rgba(4, 10, 20, 0.9));
+  box-shadow: 0 0 30px -6px rgba(100, 210, 255, 0.45);
+}
+#orbitView .vis-empty-radar .sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, rgba(100, 210, 255, 0.5) 360deg);
+  animation: visSweep 3.6s linear infinite;
+}
+#orbitView .vis-empty-radar .blip {
+  position: absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #9ef0ff;
+  box-shadow: 0 0 10px #64d2ff;
+  opacity: 0;
+  animation: visBlip 3.6s ease-out infinite;
+}
+#orbitView .vis-empty-radar .b1 { left: 68%; top: 24%; animation-delay: 0.4s; }
+#orbitView .vis-empty-radar .b2 { left: 70%; top: 66%; animation-delay: 1.3s; }
+#orbitView .vis-empty-radar .b3 { left: 26%; top: 58%; animation-delay: 2.5s; }
+@keyframes visSweep { to { transform: rotate(360deg); } }
+@keyframes visBlip { 0% { opacity: 0; transform: scale(0.4); } 8% { opacity: 1; transform: scale(1.2); } 60% { opacity: 0; transform: scale(1); } 100% { opacity: 0; } }
+#orbitView .vis-empty-copy { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+#orbitView .vis-empty-copy strong { color: var(--mac-ink); font-size: 14px; }
+#orbitView .vis-empty-copy span { color: var(--mac-ink-3); font-size: 12px; line-height: 1.6; }
+body.motion-off #orbitView .vis-empty-radar .sweep,
+body.motion-off #orbitView .vis-empty-radar .blip,
+body.motion-off #orbitView .vis-mode-pill i { animation: none; }
+body.motion-off #orbitView .vis-empty-radar .blip { opacity: 0.8; }
+
+/* —— 3D 地球轨道与站星链路 —— */
+#orbitView .globe-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+#orbitView .globe-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin-bottom: 12px;
+}
+#orbitView .globe-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--mac-ink);
+  font-size: 13px;
+}
+#orbitView .globe-title .badge {
+  padding: 3px 9px;
+  border: 1px solid rgba(100, 210, 255, 0.25);
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.12);
+  color: #a8e7ff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+#orbitView .globe-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #a8f0ff, #0a84ff);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+}
+#orbitView .globe-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#orbitView .globe-zoom-grp {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+}
+#orbitView .globe-zoom-grp button {
+  min-width: 26px;
+  min-height: 0;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mac-ink);
+  font-size: 12px;
+  box-shadow: none;
+}
+#orbitView .globe-zoom-grp button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  transform: none;
+  box-shadow: none;
+}
+#orbitView .globe-zoom-val {
+  min-width: 40px;
+  text-align: center;
+  color: #9ed4f7;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#orbitView .globe-tools > button {
+  min-height: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--mac-ink-2);
+  font-size: 11px;
+  box-shadow: none;
+}
+#orbitView .globe-tools > button:hover:not(:disabled) {
+  border-color: rgba(100, 210, 255, 0.35);
+  background: rgba(100, 210, 255, 0.12);
+  color: #e6f6ff;
+  transform: none;
+  box-shadow: none;
+}
+#orbitView .globe-tools > button.active {
+  border-color: rgba(100, 210, 255, 0.5);
+  background: rgba(56, 189, 248, 0.2);
+  color: #d0f4ff;
+  box-shadow: inset 0 0 0 1px rgba(100, 210, 255, 0.2);
+}
+#orbitView .globe-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background:
+    radial-gradient(65% 80% at 50% 48%, rgba(28, 72, 128, 0.26), rgba(4, 9, 18, 0.92) 72%),
+    #030710;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 52px -32px rgba(0, 0, 0, 0.95);
+}
+#orbitView #globeCanvas {
+  display: block;
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#orbitView #globeCanvas.dragging {
+  cursor: grabbing;
+}
+#orbitView .globe-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(6, 13, 26, 0.86), rgba(4, 9, 18, 0.94));
+}
+#orbitView .gh-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 2.5px solid var(--tone);
+  border-radius: 11px;
+  background:
+    radial-gradient(110% 100% at 0% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 65%),
+    rgba(255, 255, 255, 0.025);
+}
+#orbitView .gh-label {
+  color: var(--mac-ink-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+#orbitView .gh-val {
+  overflow: hidden;
+  color: var(--mac-ink);
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#orbitView .gh-val small {
+  margin-left: 3px;
+  color: var(--mac-ink-3);
+  font-size: 10px;
+  font-weight: 500;
+}
+#orbitView .gh-sub {
+  overflow: hidden;
+  color: var(--mac-ink-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#orbitView .globe-hint {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  background: rgba(5, 12, 24, 0.68);
+  color: rgba(200, 224, 245, 0.72);
+  font-size: 10px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1360px) {
+  #orbitView .vis-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1180px) {
+  #orbitView .orbit-workbench { grid-template-columns: minmax(310px, 348px) minmax(0, 1fr); }
+}
+@media (max-width: 1080px) {
+  #orbitView .orbit-workbench { grid-template-columns: 1fr; }
+}
+@media (max-width: 980px) {
+  #orbitView .vis-grid { grid-template-columns: 1fr; }
+  #orbitView .vis-telemetry { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #orbitView .globe-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #orbitView .vis-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #orbitView .globe-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #orbitView .globe-hint { display: none; }
+  #orbitView .tl-legend { display: none; }
+  #orbitView .vis-legend { margin-left: 0; }
+  #orbitView .vis-empty-state { flex-direction: column; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #orbitView .vis-empty-radar .sweep, #orbitView .vis-empty-radar .blip, #orbitView .vis-mode-pill i { animation: none; }
+}
+</style>
+
+<style id="fresh-theme">
+/* ==========================================================================
+   ORBIT · 清新晴空主题 (Fresh Sky & Mint Glass)
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --mac-blue: #0ea5e9;
+  --mac-blue-2: #0284c7;
+  --mac-teal: #14b8a6;
+  --mac-green: #10b981;
+  --mac-orange: #f59e0b;
+  --mac-yellow: #d97706;
+  --mac-red: #ef4444;
+  --mac-purple: #7c3aed;
+  --mac-pink: #ec4899;
+  --mac-ink: #0f2942;
+  --mac-ink-2: #42607c;
+  --mac-ink-3: #6c88a3;
+  --mac-line: rgba(14, 96, 148, 0.12);
+  --mac-line-strong: rgba(14, 96, 148, 0.22);
+
+  --bg0: #eef7ff;
+  --bg1: #f6fbff;
+  --card: rgba(255, 255, 255, 0.82);
+  --text: var(--mac-ink);
+  --muted: var(--mac-ink-2);
+  --border: var(--mac-line);
+  --primary: #0ea5e9;
+  --primary-2: #14b8a6;
+  --primary-dark: #0284c7;
+  --primary-soft: rgba(14, 165, 233, 0.12);
+  --ok: #10b981;
+  --warn: #d97706;
+  --error: #ef4444;
+  --shadow: 0 20px 48px -28px rgba(15, 76, 129, 0.18);
+}
+
+body {
+  color: var(--mac-ink);
+  background:
+    radial-gradient(56% 52% at 10% 4%, rgba(56, 189, 248, 0.22), transparent 68%),
+    radial-gradient(48% 50% at 92% 6%, rgba(45, 212, 191, 0.22), transparent 70%),
+    radial-gradient(44% 48% at 78% 96%, rgba(167, 139, 250, 0.14), transparent 70%),
+    radial-gradient(50% 52% at 14% 92%, rgba(110, 231, 183, 0.2), transparent 72%),
+    linear-gradient(180deg, #ecf6ff 0%, #f5fbff 48%, #edf9f6 100%) !important;
+  background-attachment: fixed;
+}
+body::before,
+body::after {
+  opacity: 0.18 !important;
+  filter: none !important;
+}
+#spaceBg {
+  display: none !important;
+}
+#spaceFx {
+  opacity: 0.2 !important;
+  filter: invert(1) hue-rotate(185deg) saturate(1.2);
+  mix-blend-mode: multiply;
+}
+
+/* —— 顶部导航栏 & 控制中心 & Dock —— */
+.app-nav {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 14px 36px -22px rgba(15, 76, 129, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+.app-wordmark {
+  color: #0b2540 !important;
+}
+.app-subtitle {
+  color: #5b7894 !important;
+}
+.app-icon {
+  background: linear-gradient(135deg, #0ea5e9, #14b8a6) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px -6px rgba(14, 165, 233, 0.65) !important;
+}
+.nav-menu {
+  background: rgba(14, 116, 144, 0.06) !important;
+  border-color: rgba(14, 116, 144, 0.1) !important;
+}
+.nav-item {
+  color: #3d5a76 !important;
+}
+.nav-item:hover {
+  color: #0b2540 !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+}
+.nav-item.active {
+  color: #fff !important;
+  background: linear-gradient(135deg, #0ea5e9, #14b8a6) !important;
+  box-shadow: 0 6px 16px -8px rgba(14, 165, 233, 0.7) !important;
+}
+.nav-sub,
+.control-center {
+  border-color: rgba(14, 116, 144, 0.16) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 24px 54px -24px rgba(15, 76, 129, 0.28) !important;
+}
+.nav-sub-item {
+  color: #1e3a56 !important;
+}
+.nav-sub-item:hover {
+  background: rgba(14, 165, 233, 0.1) !important;
+  color: #0284c7 !important;
+}
+.nav-live {
+  border-color: rgba(16, 185, 129, 0.28) !important;
+  background: rgba(16, 185, 129, 0.1) !important;
+  color: #059669 !important;
+}
+.nav-clock {
+  color: #1e3a56 !important;
+  background: rgba(14, 116, 144, 0.06) !important;
+  border-color: rgba(14, 116, 144, 0.1) !important;
+}
+.nav-clock-sec {
+  color: #6b88a3 !important;
+}
+.cc-trigger {
+  color: #3d5a76 !important;
+  background: rgba(14, 116, 144, 0.06) !important;
+  border-color: rgba(14, 116, 144, 0.12) !important;
+}
+.cc-trigger:hover,
+.cc-trigger.active {
+  background: rgba(14, 165, 233, 0.14) !important;
+  color: #0284c7 !important;
+}
+.cc-title { color: #0f2942 !important; }
+.cc-sub { color: #6c88a3 !important; }
+.cc-tile {
+  border-color: rgba(14, 116, 144, 0.12) !important;
+  background: rgba(240, 249, 255, 0.75) !important;
+  color: #0f2942 !important;
+}
+.cc-tile small { color: #5b7894 !important; }
+.cc-tile.is-on {
+  border-color: rgba(14, 165, 233, 0.34) !important;
+  background: rgba(224, 242, 254, 0.72) !important;
+}
+.cc-action {
+  background: rgba(14, 116, 144, 0.07) !important;
+  border-color: rgba(14, 116, 144, 0.12) !important;
+  color: #1e3a56 !important;
+}
+.mac-dock {
+  border-color: rgba(14, 116, 144, 0.16) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 20px 44px -18px rgba(15, 76, 129, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+.dock-sep {
+  background: rgba(14, 116, 144, 0.16) !important;
+}
+
+/* —— Hero 与概览卡片 —— */
+#orbitView .mission-hero {
+  border-color: rgba(14, 165, 233, 0.2) !important;
+  background:
+    radial-gradient(65% 120% at 96% 8%, rgba(45, 212, 191, 0.2), transparent 60%),
+    radial-gradient(50% 100% at 8% 0%, rgba(56, 189, 248, 0.18), transparent 62%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(240, 249, 255, 0.86)) !important;
+  box-shadow:
+    0 20px 48px -30px rgba(14, 116, 144, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+#orbitView .mission-kicker {
+  color: #0284c7 !important;
+}
+#orbitView .mission-hero h1 {
+  background: linear-gradient(135deg, #0b2540 10%, #0284c7 68%, #0d9488 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+#orbitView .mission-hero .subtitle {
+  color: #496985 !important;
+}
+#orbitView .hero-meta {
+  border-color: rgba(14, 165, 233, 0.18) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+#orbitView .orbit-scope {
+  border-color: rgba(14, 165, 233, 0.3) !important;
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.9), rgba(186, 230, 253, 0.45)) !important;
+}
+#orbitView .live-signal {
+  color: #059669 !important;
+}
+#orbitView .hero-clock {
+  color: #6c88a3 !important;
+}
+#orbitView .hero-clock-time {
+  color: #0f2942 !important;
+}
+#orbitView .hero-status {
+  color: #4a6884 !important;
+}
+
+#orbitView .overview-card {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.9), rgba(244, 250, 255, 0.82)) !important;
+  box-shadow:
+    0 14px 34px -24px rgba(15, 76, 129, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+#orbitView .overview-card.is-accent {
+  border-color: rgba(20, 184, 166, 0.32) !important;
+  background:
+    radial-gradient(100% 90% at 100% 0%, rgba(45, 212, 191, 0.16), transparent 65%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(240, 253, 250, 0.88)) !important;
+}
+#orbitView .overview-card .overview-label { color: #64829d !important; }
+#orbitView .overview-card .overview-value {
+  color: #0b2540 !important;
+  text-shadow: none !important;
+}
+#orbitView .overview-card.is-accent .overview-value { color: #0f766e !important; }
+#orbitView .overview-card .overview-detail { color: #5b7894 !important; }
+#orbitView .overview-card[data-tone="blue"] .widget-icon { background: rgba(14, 165, 233, 0.12) !important; color: #0284c7 !important; border-color: rgba(14, 165, 233, 0.2) !important; }
+#orbitView .overview-card[data-tone="purple"] .widget-icon { background: rgba(124, 58, 237, 0.1) !important; color: #7c3aed !important; border-color: rgba(124, 58, 237, 0.2) !important; }
+#orbitView .overview-card[data-tone="teal"] .widget-icon { background: rgba(20, 184, 166, 0.12) !important; color: #0d9488 !important; border-color: rgba(20, 184, 166, 0.22) !important; }
+#orbitView .overview-card[data-tone="orange"] .widget-icon { background: rgba(245, 158, 11, 0.12) !important; color: #d97706 !important; border-color: rgba(245, 158, 11, 0.22) !important; }
+
+/* —— 通用面板 / 表单 / 按钮 —— */
+#orbitView .panel,
+.panel,
+#orbitView #timelinePanel,
+#orbitView #visPanel {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  background:
+    radial-gradient(110% 70% at 100% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+    radial-gradient(90% 60% at 0% 100%, rgba(45, 212, 191, 0.07), transparent 60%),
+    linear-gradient(175deg, rgba(255, 255, 255, 0.88), rgba(246, 251, 255, 0.84)) !important;
+  box-shadow:
+    0 18px 42px -28px rgba(15, 76, 129, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+#orbitView .panel:hover,
+.panel:hover {
+  border-color: rgba(14, 165, 233, 0.26) !important;
+  box-shadow:
+    0 22px 48px -28px rgba(15, 76, 129, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+#orbitView .panel h2,
+.panel h2 {
+  color: #0f2942 !important;
+  border-bottom-color: rgba(14, 116, 144, 0.11) !important;
+}
+#orbitView .panel h2::before,
+.panel h2::before {
+  background: linear-gradient(180deg, #14b8a6, #0ea5e9) !important;
+  box-shadow: 0 0 10px rgba(20, 184, 166, 0.4) !important;
+}
+#orbitView .panel h2 .badge,
+.panel h2 .badge {
+  border-color: rgba(14, 165, 233, 0.22) !important;
+  background: rgba(14, 165, 233, 0.09) !important;
+  color: #0369a1 !important;
+}
+
+label,
+.hint {
+  color: #52708c !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  border-color: rgba(14, 116, 144, 0.18) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0f2942 !important;
+  box-shadow: inset 0 1px 2px rgba(15, 76, 129, 0.05) !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #8aa3ba !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #0ea5e9 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
+}
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px;
+  padding: 0 !important;
+  margin: 0;
+  border: 1.5px solid rgba(14, 116, 144, 0.34) !important;
+  border-radius: 5px !important;
+  background: #ffffff !important;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+input[type="checkbox"]:hover {
+  border-color: #0ea5e9 !important;
+}
+input[type="checkbox"]:checked {
+  border-color: #0284c7 !important;
+  background: linear-gradient(135deg, #0ea5e9, #14b8a6) !important;
+  box-shadow: 0 2px 8px -2px rgba(14, 165, 233, 0.6) !important;
+}
+input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg) translate(-0.5px, -1px);
+  display: block;
+}
+select option {
+  background: #ffffff;
+  color: #0f2942;
+}
+
+button,
+.file-btn {
+  border-color: rgba(14, 116, 144, 0.16) !important;
+  background: linear-gradient(180deg, #ffffff, #f0f8ff) !important;
+  color: #163a5c !important;
+  box-shadow:
+    0 3px 10px -6px rgba(15, 76, 129, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+button:hover:not(:disabled),
+.file-btn:hover {
+  border-color: rgba(14, 165, 233, 0.4) !important;
+  background: linear-gradient(180deg, #ffffff, #e4f4ff) !important;
+  color: #0369a1 !important;
+}
+button.ghost,
+.file-btn.ghost {
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: #335574 !important;
+}
+#orbitView #btnPredict,
+#orbitView .export-btn:not(:disabled) {
+  border-color: rgba(2, 132, 199, 0.28) !important;
+  background: linear-gradient(135deg, #0ea5e9, #14b8a6) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 10px 22px -10px rgba(14, 165, 233, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+#orbitView #btnPredict:hover,
+#orbitView .export-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0284c7, #0d9488) !important;
+  color: #ffffff !important;
+}
+#orbitView .export-btn:disabled {
+  background: rgba(14, 116, 144, 0.08) !important;
+  color: #8aa3ba !important;
+  border-color: rgba(14, 116, 144, 0.12) !important;
+}
+
+/* —— 站址 / 卫星库 / 状态栏 —— */
+.sat-item {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  background: rgba(244, 250, 255, 0.82) !important;
+  color: #0f2942 !important;
+}
+.sat-item:hover {
+  border-color: rgba(14, 165, 233, 0.34) !important;
+  background: #ffffff !important;
+}
+.sat-item.selected {
+  border-color: rgba(14, 165, 233, 0.36) !important;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.75), rgba(240, 253, 250, 0.72)) !important;
+}
+.sat-name .name-text { color: #0f2942 !important; }
+.sat-orig,
+.sat-meta { color: #5b7894 !important; }
+#orbitView #satLibBody {
+  margin-top: 10px;
+  max-height: min(360px, 46vh);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px;
+  border: 1px solid rgba(14, 116, 144, 0.14);
+  border-radius: 13px;
+  background: rgba(240, 249, 255, 0.66);
+  box-shadow: inset 0 2px 8px -4px rgba(15, 76, 129, 0.12);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14, 165, 233, 0.35) transparent;
+}
+#orbitView #satLibBody::-webkit-scrollbar {
+  width: 6px;
+}
+#orbitView #satLibBody::-webkit-scrollbar-track {
+  background: transparent;
+}
+#orbitView #satLibBody::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(14, 165, 233, 0.32);
+}
+#orbitView #satLibBody::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 165, 233, 0.55);
+}
+#orbitView #stationList {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14, 165, 233, 0.32) transparent;
+}
+#orbitView .sat-toolbar,
+#orbitView .tle-update-bar,
+#orbitView .group-editor {
+  border-color: rgba(14, 116, 144, 0.11) !important;
+  background: rgba(240, 248, 255, 0.7) !important;
+}
+#orbitView .sat-toolbar .add-sat-details {
+  border-top-color: rgba(14, 116, 144, 0.1) !important;
+}
+details summary { color: #365978 !important; }
+details summary:hover { color: #0284c7 !important; }
+#orbitView .status {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(240, 249, 255, 0.78) !important;
+  color: #365978 !important;
+}
+#orbitView .status.success {
+  border-color: rgba(16, 185, 129, 0.36) !important;
+  background: rgba(236, 253, 245, 0.9) !important;
+  color: #047857 !important;
+}
+#orbitView .status.loading {
+  border-color: rgba(245, 158, 11, 0.36) !important;
+  background: rgba(255, 251, 235, 0.92) !important;
+  color: #b45309 !important;
+}
+#orbitView .status.error {
+  border-color: rgba(239, 68, 68, 0.36) !important;
+  background: rgba(254, 242, 242, 0.92) !important;
+  color: #b91c1c !important;
+}
+#orbitView .tle-update-status.success { color: #047857 !important; }
+#orbitView .tle-update-status.loading { color: #b45309 !important; }
+#orbitView .tle-update-status.error { color: #b91c1c !important; }
+.tle-box {
+  border-color: rgba(14, 116, 144, 0.15) !important;
+  background: rgba(240, 248, 255, 0.9) !important;
+}
+.tle-line { color: #0369a1 !important; }
+
+/* —— 过境结果与表格 —— */
+#orbitView .results-summary {
+  border-color: rgba(14, 165, 233, 0.18) !important;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.55), rgba(240, 253, 250, 0.65)) !important;
+  color: #365978 !important;
+}
+#orbitView .results-summary strong { color: #0f2942 !important; }
+#orbitView .results-total { color: #0284c7 !important; }
+#orbitView .results-total small { color: #5b7894 !important; }
+#orbitView .opportunity-radar {
+  border-color: rgba(14, 116, 144, 0.12) !important;
+  background: rgba(244, 250, 255, 0.65) !important;
+}
+#orbitView .opportunity-head { color: #0369a1 !important; }
+#orbitView .opportunity-head span { color: #6c88a3 !important; }
+#orbitView .opportunity-card {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0f2942 !important;
+  box-shadow: 0 6px 18px -12px rgba(15, 76, 129, 0.18) !important;
+}
+#orbitView .opportunity-time { color: #0284c7 !important; }
+#orbitView .opportunity-name { color: #0f2942 !important; }
+#orbitView .opportunity-station { color: #5b7894 !important; }
+#orbitView .elevation-meter { background: rgba(14, 116, 144, 0.12) !important; }
+
+#orbitView .table-shell {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+}
+#orbitView .table-shell thead th {
+  background: rgba(235, 246, 255, 0.96) !important;
+  color: #3c5c78 !important;
+  border-bottom-color: rgba(14, 116, 144, 0.14) !important;
+}
+#orbitView table td {
+  color: #163a5c !important;
+  border-bottom-color: rgba(14, 116, 144, 0.08) !important;
+}
+#orbitView .pass-row:hover {
+  background: rgba(224, 242, 254, 0.52) !important;
+}
+#orbitView .pass-row.tr-selected {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.15), rgba(20, 184, 166, 0.08)) !important;
+  box-shadow: inset 3px 0 0 #0ea5e9 !important;
+}
+.pass-tag {
+  background: rgba(14, 165, 233, 0.12) !important;
+  color: #0369a1 !important;
+  border-color: rgba(14, 165, 233, 0.2) !important;
+}
+.day-label { color: #0284c7 !important; }
+#orbitView .empty {
+  background: rgba(240, 249, 255, 0.72) !important;
+  color: #6c88a3 !important;
+}
+
+/* —— 时间线 / 天图 / 仰角图 / 遥测卡 / 3D 地球 —— */
+#orbitView .tl-wrap {
+  border-color: rgba(14, 116, 144, 0.15) !important;
+  background: linear-gradient(180deg, #fbfdff, #f0f8ff) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 28px -20px rgba(15, 76, 129, 0.16) !important;
+}
+#orbitView .vis-mode-pill {
+  border-color: rgba(217, 119, 6, 0.28) !important;
+  background: rgba(254, 243, 199, 0.85) !important;
+  color: #b45309 !important;
+}
+#orbitView .vis-mode-pill[data-mode="live"] {
+  border-color: rgba(16, 185, 129, 0.34) !important;
+  background: rgba(209, 250, 229, 0.88) !important;
+  color: #047857 !important;
+}
+#orbitView .vis-mode-pill[data-mode="hover"] {
+  border-color: rgba(14, 165, 233, 0.34) !important;
+  background: rgba(224, 242, 254, 0.9) !important;
+  color: #0369a1 !important;
+}
+#orbitView .vis-cap {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  border-left-color: #0ea5e9 !important;
+  background: linear-gradient(90deg, rgba(224, 242, 254, 0.65), rgba(248, 252, 255, 0.85) 65%) !important;
+  color: #365978 !important;
+}
+#orbitView .vis-sub-cap { border-left-color: #14b8a6 !important; }
+#orbitView .vis-note { color: #64829d !important; }
+#orbitView .vis-note b { color: #0284c7 !important; }
+#orbitView .vis-sky-wrap {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(186, 230, 253, 0.35), transparent 65%),
+    linear-gradient(180deg, #fcfeff, #eef7fd) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 14px 32px -22px rgba(15, 76, 129, 0.18) !important;
+}
+#orbitView #elCanvas {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  box-shadow: 0 14px 30px -22px rgba(15, 76, 129, 0.18) !important;
+}
+#orbitView .tm-card {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 68%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(242, 250, 255, 0.86)) !important;
+  box-shadow: 0 8px 20px -16px rgba(15, 76, 129, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+#orbitView .tm-track { stroke: rgba(14, 116, 144, 0.14) !important; }
+#orbitView .tm-ticks path { stroke: rgba(14, 116, 144, 0.35) !important; }
+#orbitView .tm-needle-tail { fill: rgba(14, 116, 144, 0.24) !important; }
+#orbitView .tm-hub { fill: #0f2942 !important; }
+#orbitView .tm-bars span { background: rgba(14, 116, 144, 0.14) !important; }
+#orbitView .tm-label { color: #64829d !important; }
+#orbitView .tm-value { color: #0f2942 !important; }
+#orbitView .tm-value small { color: #64829d !important; }
+
+#orbitView .vis-controls {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  background: rgba(240, 249, 255, 0.82) !important;
+}
+#orbitView #btnPlay {
+  border-color: rgba(2, 132, 199, 0.28) !important;
+  background: linear-gradient(135deg, #0ea5e9, #14b8a6) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px -12px rgba(14, 165, 233, 0.72) !important;
+}
+#orbitView .vis-speed {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+#orbitView .vis-speed button {
+  background: transparent !important;
+  color: #4a6884 !important;
+  border: 0 !important;
+}
+#orbitView .vis-speed button.active {
+  background: rgba(14, 165, 233, 0.15) !important;
+  color: #0369a1 !important;
+  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.3) !important;
+}
+#orbitView #visTime { color: #0369a1 !important; }
+#orbitView .lg-chip {
+  border-color: rgba(14, 116, 144, 0.13) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #365978 !important;
+}
+
+#orbitView .vis-empty-state {
+  background: rgba(240, 249, 255, 0.75) !important;
+}
+#orbitView .vis-empty-radar {
+  border-color: rgba(14, 165, 233, 0.35) !important;
+  background:
+    radial-gradient(circle, transparent 31%, rgba(14, 165, 233, 0.2) 32%, transparent 33%, transparent 64%, rgba(14, 165, 233, 0.2) 65%, transparent 66%),
+    linear-gradient(rgba(14, 165, 233, 0.14), rgba(14, 165, 233, 0.14)) center / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(14, 165, 233, 0.14)) center / 100% 1px no-repeat,
+    radial-gradient(circle, #ffffff, #dff2fe) !important;
+  box-shadow: 0 12px 28px -12px rgba(14, 165, 233, 0.35) !important;
+}
+#orbitView .vis-empty-copy strong { color: #0f2942 !important; }
+#orbitView .vis-empty-copy span { color: #5b7894 !important; }
+
+/* —— 3D 地球面板清新化 —— */
+#orbitView .globe-section {
+  border-top-color: rgba(14, 116, 144, 0.12) !important;
+}
+#orbitView .globe-title { color: #0f2942 !important; }
+#orbitView .globe-title .badge {
+  border-color: rgba(14, 165, 233, 0.25) !important;
+  background: rgba(14, 165, 233, 0.1) !important;
+  color: #0369a1 !important;
+}
+#orbitView .globe-zoom-grp {
+  border-color: rgba(14, 116, 144, 0.16) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+#orbitView .globe-zoom-grp button {
+  background: transparent !important;
+  color: #0f2942 !important;
+}
+#orbitView .globe-zoom-val { color: #0284c7 !important; }
+#orbitView .globe-tools > button {
+  border-color: rgba(14, 116, 144, 0.15) !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  color: #365978 !important;
+}
+#orbitView .globe-tools > button.active {
+  border-color: rgba(14, 165, 233, 0.45) !important;
+  background: rgba(224, 242, 254, 0.9) !important;
+  color: #0369a1 !important;
+}
+#orbitView .globe-stage {
+  border-color: rgba(14, 116, 144, 0.16) !important;
+  background: linear-gradient(180deg, #e8f5ff, #d7ecfb) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 40px -28px rgba(15, 76, 129, 0.22) !important;
+}
+#orbitView .globe-hud {
+  border-top-color: rgba(14, 116, 144, 0.12) !important;
+  background: linear-gradient(180deg, rgba(250, 253, 255, 0.94), rgba(238, 248, 255, 0.96)) !important;
+}
+#orbitView .gh-item {
+  border-color: rgba(14, 116, 144, 0.12) !important;
+  border-left-color: var(--tone) !important;
+  background:
+    radial-gradient(110% 100% at 0% 0%, color-mix(in srgb, var(--tone) 10%, transparent), transparent 65%),
+    rgba(255, 255, 255, 0.86) !important;
+}
+#orbitView .gh-label { color: #64829d !important; }
+#orbitView .gh-val { color: #0f2942 !important; }
+#orbitView .gh-val small,
+#orbitView .gh-sub { color: #5b7894 !important; }
+#orbitView .globe-hint {
+  border-color: rgba(14, 116, 144, 0.16) !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  color: #365978 !important;
+}
+
+/* —— 天线指标测试视图 & Toast 清新化 —— */
+#antView header.app-header,
+#antView .card,
+#antView .tabs {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: #0f2942 !important;
+  box-shadow: 0 16px 38px -26px rgba(15, 76, 129, 0.2) !important;
+}
+#antView h1, #antView h2, #antView h3 { color: #0f2942 !important; }
+#antView .card-desc, #antView .subtitle { color: #52708c !important; }
+#antView .tab-btn { color: #4a6884 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+#antView .tab-btn.active { background: linear-gradient(135deg, #0ea5e9, #14b8a6) !important; color: #fff !important; }
+#antView .formula-box {
+  padding: 14px 18px !important;
+  border: 1px solid rgba(14, 165, 233, 0.22) !important;
+  border-left: 3.5px solid #0ea5e9 !important;
+  border-radius: 13px !important;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(20, 184, 166, 0.08), transparent 60%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(238, 248, 255, 0.9)) !important;
+  box-shadow:
+    0 8px 22px -18px rgba(15, 76, 129, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  color: #0f2942 !important;
+}
+#antView .formula-box code { color: #0369a1 !important; }
+
+/* —— TeX 数学公式排版 —— */
+.tex-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  line-height: 1.5;
+}
+.tex-tag {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid rgba(14, 165, 233, 0.22);
+  border-radius: 99px;
+  background: rgba(14, 165, 233, 0.09);
+  color: #0369a1;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tex {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Georgia, serif;
+  font-size: 16px;
+  color: #0f2942;
+  white-space: nowrap;
+}
+.tex i {
+  font-style: italic;
+  padding-right: 0.5px;
+}
+.tex .tex-op {
+  font-style: normal;
+  margin: 0 1px;
+  color: #0f2942;
+}
+.tex .tex-sym {
+  font-style: normal;
+  margin: 0 4px;
+  color: #42607c;
+}
+.tex .tex-unit {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 12px;
+  color: #5b7894;
+  margin-left: 2px;
+}
+.tex .tex-hl {
+  color: #0284c7;
+  font-weight: 600;
+}
+.tex sub,
+.tex sup {
+  font-size: 0.7em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+.tex sub { bottom: -0.26em; }
+.tex sup { top: -0.42em; }
+.tex .tex-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+  font-size: 0.92em;
+}
+.tex .tex-frac > .tex-num {
+  padding: 0 5px 2px;
+  border-bottom: 1.2px solid #1e3a56;
+}
+.tex .tex-frac > .tex-den {
+  padding: 2px 5px 0;
+}
+.tex .tex-paren {
+  font-size: 1.35em;
+  font-weight: 300;
+  color: #365978;
+  line-height: 1;
+  margin: 0 1px;
+}
+.tex .tex-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  margin: 0 2px;
+}
+.tex .tex-rad {
+  font-size: 1.28em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  color: #1e3a56;
+  margin-right: -1px;
+}
+.tex .tex-rad-body {
+  display: inline-flex;
+  align-items: center;
+  border-top: 1.2px solid #1e3a56;
+  padding: 2px 4px 0 3px;
+}
+.tex .tex-sum {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
+  margin: 0 3px;
+  vertical-align: middle;
+}
+.tex .tex-sum-top,
+.tex .tex-sum-bot {
+  font-size: 0.62em;
+  color: #42607c;
+}
+.tex .tex-sum-sig {
+  font-size: 1.25em;
+  line-height: 0.95;
+}
+.tex .tex-bar {
+  text-decoration: overline;
+}
+#antView .section-label { color: #0284c7 !important; }
+#antView .radio-group label { color: #1e3a56 !important; }
+#antView .result-box {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(244, 250, 255, 0.85) !important;
+}
+#antView .result-box.primary {
+  border-color: rgba(14, 165, 233, 0.42) !important;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.88), rgba(240, 253, 250, 0.88)) !important;
+}
+#antView .result-box .r-label { color: #52708c !important; }
+#antView .result-box .r-value { color: #0f2942 !important; }
+#antView .result-box.primary .r-value { color: #0284c7 !important; }
+#antView .result-box .r-note { color: #5b7894 !important; }
+#antView .sub-title { color: #0284c7 !important; }
+#antView .checklist li { color: #365978 !important; }
+#antView .checklist strong { color: #0f2942 !important; }
+#antView table {
+  border-color: rgba(14, 116, 144, 0.14) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+#antView table th {
+  background: rgba(235, 246, 255, 0.95) !important;
+  color: #365978 !important;
+  border-bottom-color: rgba(14, 116, 144, 0.15) !important;
+}
+#antView table td {
+  color: #163a5c !important;
+  border-bottom-color: rgba(14, 116, 144, 0.09) !important;
+}
+.tex-table-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+.tex-table-cell .tex {
+  font-size: 14.5px;
+}
+#toast {
+  border-color: rgba(14, 165, 233, 0.25) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #0f2942 !important;
+  box-shadow: 0 16px 36px -16px rgba(15, 76, 129, 0.28) !important;
+}
+</style>
+
 <body>
 
 <!-- 背景：静态星空 + 地球球体 -->
@@ -4914,43 +6415,132 @@ body.motion-off.wallpaper-paused #spaceFx {
     </aside>
     <section class="analysis-column" aria-label="预报分析">
 
+<!-- 过境时间线（预报后显示） -->
+<div class="panel" id="timelinePanel" style="display:none;">
+  <h2>过境时间线 <span class="badge" id="tlBadge">—</span>
+    <span class="tl-legend" aria-hidden="true">峰高 = 最大仰角 <span class="el-ramp"></span> 低 → 高</span>
+  </h2>
+  <div class="tl-wrap" id="tlWrap"><canvas id="tlCanvas" aria-label="过境时间线"></canvas></div>
+  <div class="vis-note">每座「山峰」代表一次过境，宽度为可见时长、高度为最大仰角；<b>点击山峰</b>即可在下方进行轨迹复盘。亮色竖线为当前时刻。</div>
+</div>
+
+<!-- 可视化 -->
+<div class="panel" id="visPanel">
+  <h2>过境可视化 <span class="badge">入境 → 出境</span>
+    <span class="vis-mode-pill" id="visModePill" data-mode="peak" style="display:none;"><i></i><span id="visModeText">峰值读数</span></span>
+  </h2>
+  <div id="visEmpty">
+    <div class="vis-empty-state">
+      <div class="vis-empty-radar" aria-hidden="true"><span class="sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span></div>
+      <div class="vis-empty-copy"><strong>等待过境数据</strong><span>运行预报后，这里会显示过境的方位轨迹图、仰角变化曲线与实时遥测读数</span></div>
+    </div>
+  </div>
+  <div id="visContent" style="display:none;">
+    <div class="vis-cap vis-title-cap" id="visTitle">—</div>
+    <div class="vis-grid">
+      <div id="skyCol">
+        <div class="vis-sky-wrap"><canvas id="skyCanvas"></canvas></div>
+        <div class="vis-note">方位轨迹图：天顶在圆心、地平在外圈（<b>N</b> 朝上）；虚线为站址指向卫星的视线。</div>
+      </div>
+      <div id="elCol">
+        <div class="vis-telemetry" id="visTelemetry">
+          <div class="tm-card" style="--tone:#4ade80">
+            <div class="tm-gauge"><svg viewBox="0 0 44 44"><circle class="tm-track" cx="22" cy="22" r="17"/><circle class="tm-fill" id="tmElArc" cx="22" cy="22" r="17"/></svg></div>
+            <div class="tm-copy"><span class="tm-label">仰角 · EL</span><strong class="tm-value" id="tmEl">—</strong></div>
+          </div>
+          <div class="tm-card" style="--tone:#64d2ff">
+            <div class="tm-gauge"><svg viewBox="0 0 44 44"><circle class="tm-track" cx="22" cy="22" r="17"/><g class="tm-ticks"><path d="M22 3v4M41 22h-4M22 41v-4M3 22h4"/></g><g id="tmAzNeedle" class="tm-needle-g"><path class="tm-needle" d="M22 8 L25.5 22 L22 20 L18.5 22 Z"/><path class="tm-needle-tail" d="M22 36 L24.5 22 L22 24 L19.5 22 Z"/></g><circle cx="22" cy="22" r="2.2" class="tm-hub"/></svg></div>
+            <div class="tm-copy"><span class="tm-label">方位 · AZ</span><strong class="tm-value" id="tmAz">—</strong></div>
+          </div>
+          <div class="tm-card" style="--tone:#bf5af2">
+            <div class="tm-gauge tm-bars" id="tmBars"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="tm-copy"><span class="tm-label">斜距 · RANGE</span><strong class="tm-value" id="tmRange">—</strong></div>
+          </div>
+          <div class="tm-card" style="--tone:#ff9f0a">
+            <div class="tm-gauge"><svg viewBox="0 0 44 44"><circle class="tm-track" cx="22" cy="22" r="17"/><circle class="tm-fill" id="tmProgArc" cx="22" cy="22" r="17"/></svg></div>
+            <div class="tm-copy"><span class="tm-label" id="tmProgLabel">进度 · T+</span><strong class="tm-value" id="tmProg">—</strong></div>
+          </div>
+        </div>
+        <div class="vis-cap vis-sub-cap" id="visSub">—</div>
+        <canvas id="elCanvas"></canvas>
+        <div class="vis-note">仰角曲线：<b>拖动曲线或底部时间轴</b>可手动定位过境时刻；悬停可查看该时刻的精确仰角与方位（精确到秒）；聚焦后可用 ←/→ 微调、空格播放。</div>
+      </div>
+    </div>
+    <div class="vis-controls">
+      <button id="btnPlay" onclick="togglePlay()">播放过境过程</button>
+      <div class="vis-speed" role="group" aria-label="播放速度">
+        <button type="button" data-speed="0.5">0.5×</button>
+        <button type="button" data-speed="1" class="active">1×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="4">4×</button>
+      </div>
+      <span id="visTime"></span>
+      <span class="vis-legend">
+        <span class="lg-chip"><i class="lg-dot" style="background:#4ade80"></i>入境</span>
+        <span class="lg-chip"><i class="lg-dot" style="background:#f87171"></i>出境</span>
+        <span class="lg-chip"><i class="lg-dia"></i>最大仰角</span>
+        <span class="lg-chip"><i class="el-ramp el-ramp-sm"></i>仰角色带</span>
+        <span class="lg-chip"><i class="lg-mask"></i>遮挡区</span>
+      </span>
+    </div>
+
+    <!-- 3D 地球轨道与站星过境可视化 -->
+    <div class="globe-section" id="globeSection">
+      <div class="globe-head">
+        <div class="globe-title">
+          <span class="globe-dot" aria-hidden="true"></span>
+          <strong>3D 地球轨道与站星链路</strong>
+          <span class="badge" id="globeOrbitMeta">LEO 轨道</span>
+        </div>
+        <div class="globe-tools" role="toolbar" aria-label="地球模型控制">
+          <div class="globe-zoom-grp">
+            <button type="button" id="btnGlobeZoomOut" title="缩小 (滚轮向下)">－</button>
+            <span class="globe-zoom-val" id="globeZoomVal">2.2×</span>
+            <button type="button" id="btnGlobeZoomIn" title="放大 (滚轮向上)">＋</button>
+          </div>
+          <button type="button" id="btnGlobeFocus" title="聚焦观测站与过境弧段">聚焦过境</button>
+          <button type="button" id="btnGlobeFollow" title="视角跟随卫星移动">跟随卫星</button>
+          <button type="button" id="btnGlobeAltScale" class="active" title="切换轨道高度夸张比例与真实 1:1 比例">高度 2.2×</button>
+          <button type="button" id="btnGlobeReset" title="重置为全球视角">全球视角</button>
+        </div>
+      </div>
+
+      <div class="globe-stage" id="globeStage">
+        <canvas id="globeCanvas" aria-label="3D 地球轨道与过境可视化"></canvas>
+        <div class="globe-hud" aria-live="polite">
+          <div class="gh-item" style="--tone:#38bdf8">
+            <span class="gh-label">轨道高度 · ALT</span>
+            <strong class="gh-val" id="glAlt">—</strong>
+            <span class="gh-sub" id="glAltSub">WGS84 椭球面</span>
+          </div>
+          <div class="gh-item" style="--tone:#4ade80">
+            <span class="gh-label">实时速度 · VEL</span>
+            <strong class="gh-val" id="glSpeed">—</strong>
+            <span class="gh-sub" id="glSpeedSub">—</span>
+          </div>
+          <div class="gh-item" style="--tone:#bf5af2">
+            <span class="gh-label">星下点 · SSP</span>
+            <strong class="gh-val" id="glSsp">—</strong>
+            <span class="gh-sub" id="glSspSub">地面投影坐标</span>
+          </div>
+          <div class="gh-item" style="--tone:#facc15">
+            <span class="gh-label">站星链路 · LINK</span>
+            <strong class="gh-val" id="glLink">—</strong>
+            <span class="gh-sub" id="glLinkSub">站址 ↔ 卫星视线</span>
+          </div>
+        </div>
+        <div class="globe-hint">拖动旋转地球 · 滚轮放大/缩小 · 双击聚焦过境</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 结果 -->
 <div class="panel">
   <h2>过境窗口（北京时间 · 按入境时间排序）
     <button id="btnExportExcel" class="export-btn" onclick="exportExcel()" disabled>导出 Excel</button>
   </h2>
   <div id="results"><div class="empty">勾选卫星后点击"开始预报"</div></div>
-</div>
-
-<!-- 可视化 -->
-<div class="panel" id="visPanel">
-  <h2>过境可视化 <span class="badge">入境 → 出境</span></h2>
-  <div id="visEmpty"><div class="empty">运行预报后，这里会显示过境的方位轨迹图和仰角变化曲线</div></div>
-  <div id="visContent" style="display:none;">
-    <div class="vis-grid">
-      <div id="skyCol">
-        <div class="vis-cap" id="visTitle">—</div>
-        <canvas id="skyCanvas"></canvas>
-        <div class="vis-note">方位轨迹图：卫星在天空中的方位角 / 仰角轨迹（<b>N</b> 上，圆环为仰角圈）</div>
-      </div>
-      <div id="elCol">
-        <div class="vis-cap" id="visSub">—</div>
-        <canvas id="elCanvas"></canvas>
-        <div class="vis-note">仰角曲线：<b>拖动曲线或底部时间轴</b>可手动定位过境时刻；鼠标悬停时间轴可查看该时刻的精确仰角与方位（精确到秒）。</div>
-      </div>
-    </div>
-    <div class="row" style="margin-top:16px;">
-      <button id="btnPlay" onclick="togglePlay()">播放过境过程</button>
-      <span id="visTime" style="font-size:0.82rem;color:#9ed4f7;"></span>
-      <span style="font-size:0.75rem;color:#7d9cba;margin-left:auto;">
-        <span style="color:#4ade80;">●</span> 入境 &nbsp;
-        <span style="color:#f87171;">●</span> 出境 &nbsp;
-        <span style="color:#facc15;">◆</span> 最大仰角 &nbsp;
-        <span style="color:#d7e6f5;">▲</span> 运动方向 &nbsp;
-        <span style="color:#f87171;">▨</span> 遮挡区（低于遮蔽角）
-      </span>
-    </div>
-  </div>
 </div>
 
 </section>
@@ -4987,28 +6577,105 @@ body.motion-off.wallpaper-paused #spaceFx {
   <section id="panel-gain" class="tab-panel active">
     <div class="card">
       <h2>模块 1 · 抛物面天线增益测试</h2>
-      <p class="card-desc">波束宽度法：用 3dB 与 10dB 方位/俯仰波束宽度综合加权平均，并扣除面精度损耗与馈源损耗。</p>
-      <div class="formula-box">
-        <code>G (dBi) = 10·lg[(G₃ + G₁₀)/2] − L<sub>f</sub> − L<sub>feed</sub>，G₃ = 31000/(AZ₃·EL₃)，G₁₀ = 91000/(AZ₁₀·EL₁₀)</code>
+      <p class="card-desc">波束宽度法：支持 <strong>XY 座架（X 轴在下、Y 轴在上，正交 ±90°）</strong>与大地系 A-E 座架；对两轴实测 3dB / 10dB 波束宽度施加三角函数真空间角补偿，输出两轴等效增益与综合加权净增益。</p>
+      <div class="formula-box" id="gainFormulaText"></div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label>天线座架形式</label>
+        <div class="radio-group">
+          <label><input type="radio" name="mountType" id="mountXY" value="xy" checked> XY 座架（X 轴在下、Y 轴在上，±90°）</label>
+          <label><input type="radio" name="mountType" id="mountAE" value="ae"> A-E 座架（大地系方位-俯仰）</label>
+        </div>
       </div>
 
-      <div class="section-label">输入参数</div>
+      <div class="section-label" id="bwSectionLabel">两轴波束宽度实测参数（XY 座架编码器读数）</div>
+      <div class="field" style="margin-bottom:10px;">
+        <div class="radio-group">
+          <label><input type="radio" name="bwInputMode" id="bwModeTime" value="time" checked> 频谱仪时间差 Δt (s) × 电机转速 (°/s)</label>
+          <label><input type="radio" name="bwInputMode" id="bwModeDeg" value="deg"> 直接输入波束宽度角度 (°)</label>
+        </div>
+      </div>
+
+      <div class="input-grid" id="bwSpeedFields" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="gainSpeed1"><span id="lblSpeed1">X 轴（下轴）扫描转速 ω₁</span> <span class="unit">°/s</span></label>
+          <input type="number" id="gainSpeed1" step="any" min="0" value="0.1" placeholder="例：0.1">
+        </div>
+        <div class="field">
+          <label for="gainSpeed2"><span id="lblSpeed2">Y 轴（上轴）扫描转速 ω₂</span> <span class="unit">°/s</span></label>
+          <input type="number" id="gainSpeed2" step="any" min="0" value="0.1" placeholder="例：0.1">
+        </div>
+      </div>
+
       <div class="input-grid">
         <div class="field">
-          <label for="az3">方位 3dB 波束宽度 AZ₃ <span class="unit">°</span></label>
-          <input type="number" id="az3" step="any" min="0" placeholder="例：2.0">
+          <label for="az3"><span id="lblAz3">X 轴（下轴）3dB 扫描时间 Δt</span> <span class="unit" id="unitAz3">s</span></label>
+          <input type="number" id="az3" step="any" min="0" placeholder="例：20.4">
+          <div class="hint" id="bwPrevAz3" style="margin-top:4px;font-size:11px;"></div>
         </div>
         <div class="field">
-          <label for="el3">俯仰 3dB 波束宽度 EL₃ <span class="unit">°</span></label>
-          <input type="number" id="el3" step="any" min="0" placeholder="例：2.0">
+          <label for="el3"><span id="lblEl3">Y 轴（上轴）3dB 扫描时间 Δt</span> <span class="unit" id="unitEl3">s</span></label>
+          <input type="number" id="el3" step="any" min="0" placeholder="例：20.0">
+          <div class="hint" id="bwPrevEl3" style="margin-top:4px;font-size:11px;"></div>
         </div>
         <div class="field">
-          <label for="az10">方位 10dB 波束宽度 AZ₁₀ <span class="unit">°</span></label>
-          <input type="number" id="az10" step="any" min="0" placeholder="例：4.0">
+          <label for="az10"><span id="lblAz10">X 轴（下轴）10dB 扫描时间 Δt</span> <span class="unit" id="unitAz10">s</span></label>
+          <input type="number" id="az10" step="any" min="0" placeholder="例：40.8">
+          <div class="hint" id="bwPrevAz10" style="margin-top:4px;font-size:11px;"></div>
         </div>
         <div class="field">
-          <label for="el10">俯仰 10dB 波束宽度 EL₁₀ <span class="unit">°</span></label>
-          <input type="number" id="el10" step="any" min="0" placeholder="例：4.0">
+          <label for="el10"><span id="lblEl10">Y 轴（上轴）10dB 扫描时间 Δt</span> <span class="unit" id="unitEl10">s</span></label>
+          <input type="number" id="el10" step="any" min="0" placeholder="例：40.0">
+          <div class="hint" id="bwPrevEl10" style="margin-top:4px;font-size:11px;"></div>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="section-label" id="compSectionLabel">XY 座架三角函数补偿（X 在下乘 cos Y，Y 在上为大圆）</div>
+
+      <!-- XY 座架补偿输入 -->
+      <div id="xyCompWrap">
+        <div class="field" style="margin-bottom:10px;">
+          <div class="radio-group">
+            <label><input type="radio" name="xyAngleSrc" id="xySrcDirect" value="direct" checked> 直接输入当前 XY 轴角（−90° ~ +90°）</label>
+            <label><input type="radio" name="xyAngleSrc" id="xySrcGeodetic" value="geodetic"> 由大地系（方位 A / 仰角 E）自动换算 XY 角</label>
+          </div>
+        </div>
+        <div class="input-grid hidden" id="xyGeodeticFields">
+          <div class="field">
+            <label for="gainGeoAz">大地系跟踪方位角 A <span class="unit">°</span></label>
+            <input type="number" id="gainGeoAz" step="any" min="0" max="360" value="30" placeholder="0 ~ 360，例：30">
+          </div>
+          <div class="field">
+            <label for="gainGeoEl">大地系跟踪仰角 E <span class="unit">°</span></label>
+            <input type="number" id="gainGeoEl" step="any" min="0" max="90" value="45" placeholder="0 ~ 90，例：45">
+          </div>
+          <div class="field">
+            <label for="gainXAxisAz">X 轴底座基准方位 φ₀ <span class="unit">°</span></label>
+            <input type="number" id="gainXAxisAz" step="any" min="0" max="360" value="0" placeholder="0°=正北(南北向)，90°=正东">
+          </div>
+        </div>
+        <div class="input-grid" id="xyDirectFields">
+          <div class="field">
+            <label for="gainPosX">X 轴（下轴）当前角 X <span class="unit">°</span></label>
+            <input type="number" id="gainPosX" step="any" min="-90" max="90" value="0" placeholder="−90 ~ +90，例：45">
+          </div>
+          <div class="field">
+            <label for="gainPosY">Y 轴（上轴）当前角 Y <span class="unit">°</span></label>
+            <input type="number" id="gainPosY" step="any" min="-89.9" max="89.9" value="0" placeholder="−90 ~ +90，例：-12">
+          </div>
+        </div>
+      </div>
+
+      <!-- A-E 座架补偿输入 -->
+      <div class="input-grid hidden" id="aeCompWrap">
+        <div class="field">
+          <label for="gainTestEl">方位轴补偿仰角 E（跟踪仰角）<span class="unit">°</span></label>
+          <input type="number" id="gainTestEl" step="any" min="0" max="89.9" value="0" placeholder="0 = 不补偿，例：45">
+        </div>
+        <div class="field">
+          <label for="gainElTilt">俯仰轴三角补偿角 β（选填，默认 0°）<span class="unit">°</span></label>
+          <input type="number" id="gainElTilt" step="any" min="0" max="89.9" value="0" placeholder="0 = 大地系标准 (cos 0° = 1)">
         </div>
       </div>
 
@@ -5053,14 +6720,29 @@ body.motion-off.wallpaper-paused #spaceFx {
       <div class="section-label">计算结果</div>
       <div class="result-grid">
         <div class="result-box">
-          <div class="r-label">G₃ 线性分量</div>
-          <div class="r-value"><span id="g3Val">—</span></div>
-          <div class="r-note">31000 / (AZ₃·EL₃)，≈ <span id="g3dbVal">—</span> dB</div>
+          <div class="r-label" id="gAxis1Label">X 轴（下轴）3dB / 10dB（补偿后）</div>
+          <div class="r-value"><span id="gAzAxisVal">—</span> <span class="r-unit">dBi</span></div>
+          <div class="r-note" id="gAzAxisNote">X₃'=X₃·cosY / X₁₀'=X₁₀·cosY</div>
         </div>
         <div class="result-box">
-          <div class="r-label">G₁₀ 线性分量</div>
+          <div class="r-label" id="gAxis2Label">Y 轴（上轴）3dB / 10dB</div>
+          <div class="r-value"><span id="gElAxisVal">—</span> <span class="r-unit">dBi</span></div>
+          <div class="r-note" id="gElAxisNote">Y₃'=Y₃ / Y₁₀'=Y₁₀（上轴沿大圆扫描）</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label" id="gTrigLabel">XY 座架三角补偿量 ΔG<sub>trig</sub></div>
+          <div class="r-value"><span id="gTrigVal">—</span> <span class="r-unit">dB</span></div>
+          <div class="r-note" id="gTrigNote">−10·lg(cosY)</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label">G₃ 线性分量（3dB 综合）</div>
+          <div class="r-value"><span id="g3Val">—</span></div>
+          <div class="r-note">31000 / (AZ₃'·EL₃')，≈ <span id="g3dbVal">—</span> dB</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label">G₁₀ 线性分量（10dB 综合）</div>
           <div class="r-value"><span id="g10Val">—</span></div>
-          <div class="r-note">91000 / (AZ₁₀·EL₁₀)，≈ <span id="g10dbVal">—</span> dB</div>
+          <div class="r-note">91000 / (AZ₁₀'·EL₁₀')，≈ <span id="g10dbVal">—</span> dB</div>
         </div>
         <div class="result-box">
           <div class="r-label">平均线性增益 (G₃+G₁₀)/2</div>
@@ -5079,7 +6761,7 @@ body.motion-off.wallpaper-paused #spaceFx {
         <div class="result-box primary">
           <div class="r-label">待测天线净增益 G</div>
           <div class="r-value"><span id="gVal">—</span> <span class="r-unit">dBi</span></div>
-          <div class="r-note">G = 10·lg[(G₃+G₁₀)/2] − L<sub>f</sub> − L<sub>feed</sub></div>
+          <div class="r-note" id="gRawCompare">G = 10·lg[(G₃+G₁₀)/2] − L<sub>f</sub> − L<sub>feed</sub></div>
         </div>
       </div>
       <div class="save-row">
@@ -5095,7 +6777,15 @@ body.motion-off.wallpaper-paused #spaceFx {
       <h2>模块 2 · 天线系统噪温测试 T<sub>sys</sub></h2>
       <p class="card-desc">Y 因子法（P1/P2 测量法，含 LNA 修正）：实测热负载、冷空间两组噪声功率 P1、P2，扣除 LNA 噪声温度后得到天馈系统噪温，进而合成系统总噪温。</p>
       <div class="formula-box">
-        <code>Y = 10^((P1 − P2)/10)；T<sub>an</sub> = (T0 + T<sub>LNA</sub>)/Y − T<sub>LNA</sub>；T<sub>sys</sub> = T<sub>an</sub> + T<sub>LNA</sub>；T<sub>sys</sub> (dBK) = 10·lg T<sub>sys</sub></code>
+        <div class="tex-block">
+          <div class="tex-row">
+            <span class="tex-tag">Y 因子与噪温</span>
+            <span class="tex"><i>Y</i><span class="tex-sym">=</span>10<sup>(<i>P</i><sub>1</sub> − <i>P</i><sub>2</sub>) / 10</sup></span>
+            <span class="tex"><i>T</i><sub>an</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num"><i>T</i><sub>0</sub> + <i>T</i><sub>LNA</sub></span><span class="tex-den"><i>Y</i></span></span><span class="tex-sym">−</span><i>T</i><sub>LNA</sub></span>
+            <span class="tex"><i class="tex-hl">T</i><sub class="tex-hl">sys</sub><span class="tex-sym">=</span><i>T</i><sub>an</sub><span class="tex-sym">+</span><i>T</i><sub>LNA</sub></span>
+            <span class="tex"><i>T</i><sub>sys</sub><span class="tex-unit">(dBK)</span><span class="tex-sym">=</span>10<span class="tex-op">lg</span><i>T</i><sub>sys</sub></span>
+          </div>
+        </div>
       </div>
 
       <div class="section-label">输入参数</div>
@@ -5165,7 +6855,12 @@ body.motion-off.wallpaper-paused #spaceFx {
       <h2>模块 3 · 系统品质因数 G/T</h2>
       <p class="card-desc">对数域直接减法：G/T (dB/K) = G (dBi) − T<sub>sys</sub> (dBK)。</p>
       <div class="formula-box">
-        <code>G/T (dB/K) = G (dBi) − 10·lg T<sub>sys</sub> (K)</code>
+        <div class="tex-block">
+          <div class="tex-row">
+            <span class="tex-tag">品质因数</span>
+            <span class="tex"><span class="tex-hl"><i>G</i>/<i>T</i></span><span class="tex-unit">(dB/K)</span><span class="tex-sym">=</span><i>G</i><span class="tex-unit">(dBi)</span><span class="tex-sym">−</span>10<span class="tex-op">lg</span><i>T</i><sub>sys</sub><span class="tex-unit">(K)</span></span>
+          </div>
+        </div>
       </div>
 
       <div class="section-label">输入参数</div>
@@ -5233,7 +6928,12 @@ body.motion-off.wallpaper-paused #spaceFx {
 
       <div id="eirpTxPanel" class="method-panel">
         <div class="formula-box">
-          <code>EIRP (dBW) = P<sub>tx_out</sub> (dBW) − L<sub>tx_cable</sub> (dB) + G (dBi)</code>
+          <div class="tex-block">
+            <div class="tex-row">
+              <span class="tex-tag">发端合成</span>
+              <span class="tex"><span class="tex-op tex-hl">EIRP</span><span class="tex-unit">(dBW)</span><span class="tex-sym">=</span><i>P</i><sub>tx,out</sub><span class="tex-unit">(dBW)</span><span class="tex-sym">−</span><i>L</i><sub>tx,cable</sub><span class="tex-unit">(dB)</span><span class="tex-sym">+</span><i>G</i><span class="tex-unit">(dBi)</span></span>
+            </div>
+          </div>
         </div>
         <div class="section-label">输入参数（发端合成法）</div>
         <div class="input-grid">
@@ -5263,7 +6963,16 @@ body.motion-off.wallpaper-paused #spaceFx {
 
       <div id="eirpRxPanel" class="method-panel" hidden>
         <div class="formula-box">
-          <code>FSPL (dB) = 20·lg d<sub>km</sub> + 20·lg f<sub>MHz</sub> + 32.44；EIRP (dBm) = P<sub>rx_spec</sub> − G<sub>rx</sub> + L<sub>rx_cable</sub> + FSPL</code>
+          <div class="tex-block">
+            <div class="tex-row">
+              <span class="tex-tag">自由空间损耗</span>
+              <span class="tex"><span class="tex-op">FSPL</span><span class="tex-unit">(dB)</span><span class="tex-sym">=</span>20<span class="tex-op">lg</span><i>d</i><sub>km</sub><span class="tex-sym">+</span>20<span class="tex-op">lg</span><i>f</i><sub>MHz</sub><span class="tex-sym">+</span>32.44</span>
+            </div>
+            <div class="tex-row">
+              <span class="tex-tag">远场反算</span>
+              <span class="tex"><span class="tex-op tex-hl">EIRP</span><span class="tex-unit">(dBm)</span><span class="tex-sym">=</span><i>P</i><sub>rx,spec</sub><span class="tex-sym">−</span><i>G</i><sub>rx</sub><span class="tex-sym">+</span><i>L</i><sub>rx,cable</sub><span class="tex-sym">+</span><span class="tex-op">FSPL</span></span>
+            </div>
+          </div>
         </div>
         <div class="section-label">输入参数（远场反算法）</div>
         <div class="input-grid">
@@ -5325,7 +7034,19 @@ body.motion-off.wallpaper-paused #spaceFx {
       <h2>模块 5 · 天线指向精度测试 δ<sub>P</sub></h2>
       <p class="card-desc">对 n 组方位/俯仰实测角度（大纲按 20 组设计）做均方根误差统计：先求平均角度，再求方位/俯仰 RMS 误差，最后合成综合指向误差。</p>
       <div class="formula-box">
-        <code>Ā = ΣAi/n；Ē = ΣEi/n；δ<sub>PA</sub> = √(Σ(Ai−Ā)²/n)；δ<sub>PE</sub> = √(Σ(Ei−Ē)²/n)；δ<sub>P</sub> = √(δ<sub>PA</sub>² + δ<sub>PE</sub>²)</code>
+        <div class="tex-block">
+          <div class="tex-row">
+            <span class="tex-tag">均值</span>
+            <span class="tex"><i class="tex-bar">A</i><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">1</span><span class="tex-den"><i>n</i></span></span><span class="tex-sum"><span class="tex-sum-top"><i>n</i></span><span class="tex-sum-sig">∑</span><span class="tex-sum-bot"><i>i</i>=1</span></span><i>A</i><sub><i>i</i></sub></span>
+            <span class="tex"><i class="tex-bar">E</i><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">1</span><span class="tex-den"><i>n</i></span></span><span class="tex-sum"><span class="tex-sum-top"><i>n</i></span><span class="tex-sum-sig">∑</span><span class="tex-sum-bot"><i>i</i>=1</span></span><i>E</i><sub><i>i</i></sub></span>
+          </div>
+          <div class="tex-row">
+            <span class="tex-tag">均方根误差</span>
+            <span class="tex"><i>δ</i><sub>PA</sub><span class="tex-sym">=</span><span class="tex-sqrt"><span class="tex-rad">√</span><span class="tex-rad-body"><span class="tex-frac"><span class="tex-num">1</span><span class="tex-den"><i>n</i></span></span><span class="tex-sum"><span class="tex-sum-top"><i>n</i></span><span class="tex-sum-sig">∑</span><span class="tex-sum-bot"><i>i</i>=1</span></span>(<i>A</i><sub><i>i</i></sub> − <i class="tex-bar">A</i>)<sup>2</sup></span></span></span>
+            <span class="tex"><i>δ</i><sub>PE</sub><span class="tex-sym">=</span><span class="tex-sqrt"><span class="tex-rad">√</span><span class="tex-rad-body"><span class="tex-frac"><span class="tex-num">1</span><span class="tex-den"><i>n</i></span></span><span class="tex-sum"><span class="tex-sum-top"><i>n</i></span><span class="tex-sum-sig">∑</span><span class="tex-sum-bot"><i>i</i>=1</span></span>(<i>E</i><sub><i>i</i></sub> − <i class="tex-bar">E</i>)<sup>2</sup></span></span></span>
+            <span class="tex"><i class="tex-hl">δ</i><sub class="tex-hl">P</sub><span class="tex-sym">=</span><span class="tex-sqrt"><span class="tex-rad">√</span><span class="tex-rad-body"><i>δ</i><sub>PA</sub><sup>2</sup> + <i>δ</i><sub>PE</sub><sup>2</sup></span></span></span>
+          </div>
+        </div>
       </div>
 
       <div class="section-label">逐组录入（按 20 组设计，填好一组后按 Enter 键或点"录入"）</div>
@@ -5492,29 +7213,84 @@ body.motion-off.wallpaper-paused #spaceFx {
       <table>
         <tr><th>指标</th><th>公式</th><th>参数说明</th></tr>
         <tr>
-          <td>天线增益 G</td>
-          <td>G = 10·lg[(G₃+G₁₀)/2] − L<sub>f</sub> − L<sub>feed</sub><br>G₃ = 31000/(AZ₃·EL₃)，G₁₀ = 91000/(AZ₁₀·EL₁₀)<br>L<sub>f</sub> = 685.8·(σ/λ)²</td>
-          <td>AZ/EL 单位 °；σ/λ 同单位；L 单位 dB</td>
+          <td><strong>天线增益 <span class="tex" style="font-size:14px;"><i>G</i></span></strong></td>
+          <td>
+            <div class="tex-table-cell">
+              <div class="tex-row">
+                <span class="tex"><i>θ</i><sub>bw</sub><span class="tex-sym">=</span><i>ω</i> · Δ<i>t</i></span>
+                <span class="tex"><i>X</i>′<span class="tex-sym">=</span><i>X</i><sub>bw</sub><span class="tex-op">cos</span><i>Y</i></span>
+                <span class="tex"><i>Y</i>′<span class="tex-sym">=</span><i>Y</i><sub>bw</sub></span>
+              </div>
+              <div class="tex-row">
+                <span class="tex"><i>G</i><sub>3</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">31000</span><span class="tex-den"><i>X</i><sub>3</sub>′ · <i>Y</i><sub>3</sub>′</span></span></span>
+                <span class="tex"><i>G</i><sub>10</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">91000</span><span class="tex-den"><i>X</i><sub>10</sub>′ · <i>Y</i><sub>10</sub>′</span></span></span>
+                <span class="tex"><i>L</i><sub>f</sub><span class="tex-sym">=</span>685.8<span class="tex-paren">(</span><span class="tex-frac"><span class="tex-num"><i>σ</i></span><span class="tex-den"><i>λ</i></span></span><span class="tex-paren">)</span><sup>2</sup></span>
+              </div>
+              <div class="tex-row">
+                <span class="tex"><i class="tex-hl">G</i><span class="tex-sym">=</span>10<span class="tex-op">lg</span><span class="tex-paren">(</span><span class="tex-frac"><span class="tex-num"><i>G</i><sub>3</sub> + <i>G</i><sub>10</sub></span><span class="tex-den">2</span></span><span class="tex-paren">)</span><span class="tex-sym">−</span><i>L</i><sub>f</sub><span class="tex-sym">−</span><i>L</i><sub>feed</sub></span>
+              </div>
+            </div>
+          </td>
+          <td>XY 座架（X 下 Y 上）：下轴乘 cos<i>Y</i>；A-E 座架方位乘 cos<i>E</i>；<i>σ</i>/<i>λ</i> 同单位；<i>L</i> 单位 dB</td>
         </tr>
         <tr>
-          <td>系统噪温 T<sub>sys</sub></td>
-          <td>Y = 10^((P1−P2)/10)<br>T<sub>an</sub> = (T0 + T<sub>LNA</sub>)/Y − T<sub>LNA</sub><br>T<sub>sys</sub> = T<sub>an</sub> + T<sub>LNA</sub>，T<sub>sys</sub>(dBK) = 10·lg T<sub>sys</sub></td>
-          <td>T0/T<sub>LNA</sub> 单位 K；P1/P2 单位 dBm 或 dBm/Hz</td>
+          <td><strong>系统噪温 <span class="tex" style="font-size:14px;"><i>T</i><sub>sys</sub></span></strong></td>
+          <td>
+            <div class="tex-table-cell">
+              <div class="tex-row">
+                <span class="tex"><i>Y</i><span class="tex-sym">=</span>10<sup>(<i>P</i><sub>1</sub> − <i>P</i><sub>2</sub>) / 10</sup></span>
+                <span class="tex"><i>T</i><sub>an</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num"><i>T</i><sub>0</sub> + <i>T</i><sub>LNA</sub></span><span class="tex-den"><i>Y</i></span></span><span class="tex-sym">−</span><i>T</i><sub>LNA</sub></span>
+              </div>
+              <div class="tex-row">
+                <span class="tex"><i class="tex-hl">T</i><sub class="tex-hl">sys</sub><span class="tex-sym">=</span><i>T</i><sub>an</sub><span class="tex-sym">+</span><i>T</i><sub>LNA</sub></span>
+                <span class="tex"><i>T</i><sub>sys</sub><span class="tex-unit">(dBK)</span><span class="tex-sym">=</span>10<span class="tex-op">lg</span><i>T</i><sub>sys</sub></span>
+              </div>
+            </div>
+          </td>
+          <td><i>T</i><sub>0</sub> / <i>T</i><sub>LNA</sub> 单位 K；<i>P</i><sub>1</sub> / <i>P</i><sub>2</sub> 单位 dBm 或 dBm/Hz</td>
         </tr>
         <tr>
-          <td>G/T</td>
-          <td>G/T = G − 10·lg T<sub>sys</sub>(K)</td>
-          <td>G 单位 dBi，结果 dB/K</td>
+          <td><strong>品质因数 <span class="tex" style="font-size:14px;"><i>G</i>/<i>T</i></span></strong></td>
+          <td>
+            <div class="tex-table-cell">
+              <div class="tex-row">
+                <span class="tex"><span class="tex-hl"><i>G</i>/<i>T</i></span><span class="tex-sym">=</span><i>G</i><span class="tex-sym">−</span>10<span class="tex-op">lg</span><i>T</i><sub>sys</sub><span class="tex-unit">(K)</span></span>
+              </div>
+            </div>
+          </td>
+          <td><i>G</i> 单位 dBi，结果 dB/K</td>
         </tr>
         <tr>
-          <td>EIRP</td>
-          <td>EIRP = P<sub>tx_out</sub> − L<sub>tx_cable</sub> + G<br>FSPL = 20·lg d<sub>km</sub> + 20·lg f<sub>MHz</sub> + 32.44<br>EIRP = P<sub>rx_spec</sub> − G<sub>rx</sub> + L<sub>rx_cable</sub> + FSPL</td>
-          <td>功率 dBm/dBW；距离 km；频率 MHz</td>
+          <td><strong>等效全向辐射功率 <span class="tex" style="font-size:14px;"><span class="tex-op">EIRP</span></span></strong></td>
+          <td>
+            <div class="tex-table-cell">
+              <div class="tex-row">
+                <span class="tex"><span class="tex-op tex-hl">EIRP</span><span class="tex-sym">=</span><i>P</i><sub>tx,out</sub><span class="tex-sym">−</span><i>L</i><sub>tx,cable</sub><span class="tex-sym">+</span><i>G</i></span>
+              </div>
+              <div class="tex-row">
+                <span class="tex"><span class="tex-op">FSPL</span><span class="tex-sym">=</span>20<span class="tex-op">lg</span><i>d</i><sub>km</sub><span class="tex-sym">+</span>20<span class="tex-op">lg</span><i>f</i><sub>MHz</sub><span class="tex-sym">+</span>32.44</span>
+              </div>
+              <div class="tex-row">
+                <span class="tex"><span class="tex-op tex-hl">EIRP</span><span class="tex-sym">=</span><i>P</i><sub>rx,spec</sub><span class="tex-sym">−</span><i>G</i><sub>rx</sub><span class="tex-sym">+</span><i>L</i><sub>rx,cable</sub><span class="tex-sym">+</span><span class="tex-op">FSPL</span></span>
+              </div>
+            </div>
+          </td>
+          <td>功率 dBm / dBW；距离 km；频率 MHz</td>
         </tr>
         <tr>
-          <td>指向精度 δ<sub>P</sub></td>
-          <td>δ<sub>PA</sub> = √(Σ(Ai−Ā)²/n)，δ<sub>PE</sub> = √(Σ(Ei−Ē)²/n)<br>δ<sub>P</sub> = √(δ<sub>PA</sub>² + δ<sub>PE</sub>²)</td>
-          <td>Ai/Ei 单位 °；n=20（可自定义组数）</td>
+          <td><strong>指向精度 <span class="tex" style="font-size:14px;"><i>δ</i><sub>P</sub></span></strong></td>
+          <td>
+            <div class="tex-table-cell">
+              <div class="tex-row">
+                <span class="tex"><i>δ</i><sub>PA</sub><span class="tex-sym">=</span><span class="tex-sqrt"><span class="tex-rad">√</span><span class="tex-rad-body"><span class="tex-frac"><span class="tex-num">1</span><span class="tex-den"><i>n</i></span></span><span class="tex-sum"><span class="tex-sum-top"><i>n</i></span><span class="tex-sum-sig">∑</span><span class="tex-sum-bot"><i>i</i>=1</span></span>(<i>A</i><sub><i>i</i></sub> − <i class="tex-bar">A</i>)<sup>2</sup></span></span></span>
+                <span class="tex"><i>δ</i><sub>PE</sub><span class="tex-sym">=</span><span class="tex-sqrt"><span class="tex-rad">√</span><span class="tex-rad-body"><span class="tex-frac"><span class="tex-num">1</span><span class="tex-den"><i>n</i></span></span><span class="tex-sum"><span class="tex-sum-top"><i>n</i></span><span class="tex-sum-sig">∑</span><span class="tex-sum-bot"><i>i</i>=1</span></span>(<i>E</i><sub><i>i</i></sub> − <i class="tex-bar">E</i>)<sup>2</sup></span></span></span>
+              </div>
+              <div class="tex-row">
+                <span class="tex"><i class="tex-hl">δ</i><sub class="tex-hl">P</sub><span class="tex-sym">=</span><span class="tex-sqrt"><span class="tex-rad">√</span><span class="tex-rad-body"><i>δ</i><sub>PA</sub><sup>2</sup> + <i>δ</i><sub>PE</sub><sup>2</sup></span></span></span>
+              </div>
+            </div>
+          </td>
+          <td><i>A</i><sub>i</sub> / <i>E</i><sub>i</sub> 单位 °；<i>n</i> = 20（可自定义组数）</td>
         </tr>
       </table>
     </div>
@@ -7361,12 +9137,12 @@ function renderResults(results, params, start) {
     .map(s => `${escapeHtml(s.name)} ${s.lat.toFixed(2)}°,${s.lon.toFixed(2)}°`)
     .join(' &nbsp;·&nbsp; ');
   const maxElNote = params.minMaxEl > 0
-    ? `&nbsp;·&nbsp; 最高仰角 ≥ <strong style="color:#9ed4f7">${params.minMaxEl}°</strong>`
+    ? `&nbsp;·&nbsp; 最高仰角 ≥ <strong style="color:#0284c7">${params.minMaxEl}°</strong>`
     : '';
   let html = `<div class="results-summary">
     <div class="results-summary-main">观测站址：<strong>${stNames}</strong><br>
       预测范围：<strong>${params.hours} 小时</strong>${maxElNote}<br>
-      <span style="color:#7d9cba;font-size:.74rem;">北京时间 (UTC+8) · 选择窗口可联动查看方位轨迹与仰角曲线</span>
+      <span style="color:#5b7894;font-size:.74rem;">北京时间 (UTC+8) · 选择窗口可联动查看方位轨迹与仰角曲线</span>
     </div>
     <div class="results-total">${flat.length}<small>PASS WINDOWS</small></div>
   </div>`;
@@ -7419,14 +9195,14 @@ function renderResults(results, params, start) {
     const clearMs = p.clearMs != null ? p.clearMs : p.duration;
     // 全程遮挡最醒目（红），可接收不足一半用黄色提示
     const clearCell = p.fullyBlocked
-      ? '<span style="color:#f87171;font-weight:600">全程遮挡</span>'
-      : `<span style="color:${clearMs < p.duration * 0.5 ? '#ffe09a' : '#9ef5d1'}">${durationStr(clearMs)}</span>`;
-    const c = p.maxElevation > 60 ? '#4ade80' : p.maxElevation > 30 ? '#facc15' : '#9db8d0';
+      ? '<span style="color:#dc2626;font-weight:600">全程遮挡</span>'
+      : `<span style="color:${clearMs < p.duration * 0.5 ? '#d97706' : '#059669'}">${durationStr(clearMs)}</span>`;
+    const c = p.maxElevation > 60 ? '#059669' : p.maxElevation > 30 ? '#d97706' : '#475569';
     html += `<tr id="row-${entry.id}" class="pass-row" onclick="selectPass('${entry.id}', true)">
       <td><span class="pass-tag">${i + 1}</span></td>
-      <td><span style="color:#9ed4f7;">${escapeHtml(entry.station.name)}</span></td>
+      <td><span style="color:#0284c7;font-weight:600;">${escapeHtml(entry.station.name)}</span></td>
       <td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${color};margin-right:7px;"></span>${escapeHtml(displayName(entry.sat))}
-        <span style="color:#7d9cba;font-size:0.72rem;">#${escapeHtml(entry.sat.noradId)}</span></td>
+        <span style="color:#64748b;font-size:0.72rem;">#${escapeHtml(entry.sat.noradId)}</span></td>
       <td class="time-cell">${formatBJWithLabel(p.riseTime)}</td>
       <td class="time-cell">${formatBJWithLabel(p.exitTime)}</td>
       <td>${durationStr(p.duration)}</td>
@@ -7762,10 +9538,10 @@ function spaceFrame(now) {
 let lastData = null;
 let visState = {
   selected: null, playing: false, progress: null, rp: 0, raf: null,
-  animStart: 0, animDur: 9000, animBaseProgress: 0,
+  animStart: 0, animDur: 9000, animBaseProgress: 0, speed: 1,
   hoverProg: null, dragging: false, satrec: null, observerGd: null,
   mask: [],                    // 当前选中站址的地面遮蔽角扇区
-  skyW: 420, skyH: 420, elW: 640, elH: 240,
+  skyW: 440, skyH: 440, elW: 640, elH: 250,
 };
 const EL_PAD = { l: 48, r: 22, t: 30, b: 50 };
 
@@ -7773,13 +9549,13 @@ function satColor(sat) {
   let h = 0;
   const id = String(sat.noradId);
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
-  return `hsl(${h}, 72%, 62%)`;
+  return `hsl(${h}, 72%, 44%)`;
 }
 
 function elColor(el) {
-  if (el > 60) return '#facc15';
-  if (el > 30) return '#4ade80';
-  return '#3b82f6';
+  if (el > 60) return '#d97706';
+  if (el > 30) return '#059669';
+  return '#0284c7';
 }
 
 function setupCanvas(canvas, cssW, cssH) {
@@ -7797,11 +9573,11 @@ function layoutVis() {
   const skyCol = document.getElementById('skyCol');
   const elCol = document.getElementById('elCol');
   if (!skyCol || !elCol) return;
-  const sw = skyCol.clientWidth || 420;
-  visState.skyW = visState.skyH = Math.round(clamp(sw, 260, 420));
+  const sw = (skyCol.clientWidth || 440) - 18;
+  visState.skyW = visState.skyH = Math.round(clamp(sw, 260, 446));
   const ew = elCol.clientWidth || 620;
   visState.elW = Math.round(Math.max(280, ew));
-  visState.elH = Math.round(clamp(visState.elW * 0.40, 190, 260));
+  visState.elH = Math.round(clamp(visState.elW * 0.42, 210, 276));
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -7826,9 +9602,14 @@ function drawTooltip(ctx, x, yTop, lines, cssW, cssH) {
   if (bx + w > cssW - 6) bx = x - w - 14;
   bx = clamp(bx, 6, Math.max(6, cssW - w - 6));
   const by = clamp(yTop, 6, Math.max(6, cssH - h - 6));
-  roundRectPath(ctx, bx, by, w, h, 7);
-  ctx.fillStyle = 'rgba(6,16,30,0.94)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(120,175,225,0.5)'; ctx.lineWidth = 1; ctx.stroke();
+  roundRectPath(ctx, bx, by, w, h, 8);
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,76,129,0.18)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(14,165,233,0.34)'; ctx.lineWidth = 1; ctx.stroke();
   lines.forEach((l, i) => {
     ctx.fillStyle = l.color;
     ctx.fillText(l.text, bx + 9, by + 5 + lh * i + lh / 2);
@@ -7885,16 +9666,16 @@ function timeOfProgress(p, prog) {
   return t0 + (p.exitTime.getTime() - t0) * clamp(prog, 0, 1);
 }
 
-// 任意时刻的精确仰角 / 方位（直接传播，秒级精度）
+// 任意时刻的精确仰角 / 方位 / 斜距（直接传播，秒级精度）
 function lookAtTime(tMs) {
   const sel = visState.selected;
   if (!sel) return null;
   if (visState.satrec && visState.observerGd) {
     const l = getLook(visState.satrec, visState.observerGd, new Date(tMs));
-    if (l) return { el: l.elevation, az: l.azimuth };
+    if (l) return { el: l.elevation, az: l.azimuth, range: l.range };
   }
   const tp = trackPointAt(passTrack(sel.pass), tMs);
-  return tp ? { el: tp.el, az: tp.az } : null;
+  return tp ? { el: tp.el, az: tp.az, range: null } : null;
 }
 
 function progressFromEvent(ev) {
@@ -7908,7 +9689,8 @@ function buildVisualization() {
   const has = lastData && lastData.flat.length > 0;
   document.getElementById('visEmpty').style.display = has ? 'none' : '';
   document.getElementById('visContent').style.display = has ? '' : 'none';
-  if (!has) { visState.selected = null; return; }
+  buildTimeline();
+  if (!has) { visState.selected = null; updateTelemetry(null); return; }
   layoutVis();
   const cur = visState.selected && lastData.flat.find(e => e.id === visState.selected.id);
   selectPass(cur ? cur.id : lastData.flat[0].id);
@@ -7954,40 +9736,165 @@ function drawSkyMask(ctx, cx, cy, R, mask) {
   ctx.restore();
 }
 
+// ---------- 可视化视觉辅助 ----------
+// 仰角 → 平滑色带（低仰角蓝 → 青 → 绿 → 金 → 橙），与 elColor 的分档大体一致，但过渡连续
+const EL_STOPS = [
+  [0, [37, 99, 235]], [20, [14, 165, 233]], [40, [16, 185, 129]], [62, [245, 158, 11]], [90, [249, 115, 22]],
+];
+function elRGB(el) {
+  const e = clamp(Number.isFinite(el) ? el : 0, 0, 90);
+  for (let i = 1; i < EL_STOPS.length; i++) {
+    if (e <= EL_STOPS[i][0]) {
+      const a0 = EL_STOPS[i - 1][0], c0 = EL_STOPS[i - 1][1];
+      const a1 = EL_STOPS[i][0], c1 = EL_STOPS[i][1];
+      const k = (e - a0) / ((a1 - a0) || 1);
+      return [c0[0] + (c1[0] - c0[0]) * k, c0[1] + (c1[1] - c0[1]) * k, c0[2] + (c1[2] - c0[2]) * k];
+    }
+  }
+  return EL_STOPS[EL_STOPS.length - 1][1];
+}
+function elRGBA(el, a) {
+  const c = elRGB(el);
+  return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+}
+
+const VIS_REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// 跟随系统「减少动态效果」与控制中心的「界面动效」开关
+function visMotionOn() {
+  return !VIS_REDUCE && !(document.body && document.body.classList.contains('motion-off'));
+}
+const GHOST_MS = 6400;                       // 空闲时「预览光点」沿轨迹巡航一圈的时长
+function ghostProgress(now) { return (now % GHOST_MS) / GHOST_MS; }
+
+function drawPill(ctx, text, x, y, color, cssW, cssH) {
+  ctx.font = '600 10.5px ui-monospace, Menlo, Consolas, monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 14, h = 19;
+  const bx = clamp(x, 4, Math.max(4, cssW - w - 4));
+  const by = clamp(y - h / 2, 4, Math.max(4, cssH - h - 4));
+  roundRectPath(ctx, bx, by, w, h, 9.5);
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,76,129,0.14)';
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.65;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = color;
+  ctx.fillText(text, bx + 7, by + h / 2 + 0.5);
+}
+
+function drawGlowDot(ctx, x, y, r, color, blur) {
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = blur == null ? 12 : blur;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, TAU); ctx.fill();
+}
+
+// 小卫星图标：本体 + 一对垂直于运动方向的太阳翼
+function drawSatIcon(ctx, x, y, ang, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = 'rgba(110,185,255,0.95)';
+  ctx.fillRect(-2.4, -12, 4.8, 7);
+  ctx.fillRect(-2.4, 5, 4.8, 7);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(225,242,255,0.9)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, 5); ctx.stroke();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(-3.6, -3.6, 7.2, 7.2);
+  ctx.fillStyle = color;
+  ctx.fillRect(-1.6, -1.6, 3.2, 3.2);
+  ctx.restore();
+}
+
 function drawSky() {
   const sel = visState.selected;
   const canvas = document.getElementById('skyCanvas');
   const cssW = visState.skyW, cssH = visState.skyH;
   const ctx = setupCanvas(canvas, cssW, cssH);
+  const now = performance.now();
+  const motion = visMotionOn();
   const cx = cssW / 2, cy = cssH / 2;
-  const R = Math.min(cssW / 2 - 54, cssH / 2 - 36);
+  const R = Math.min(cssW / 2 - 58, cssH / 2 - 34);
+  const rOf = el => (90 - el) / 90 * R;
 
-  // 天空穹顶
-  const dome = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R * 1.06);
-  dome.addColorStop(0, 'rgba(22,50,84,0.55)');
-  dome.addColorStop(0.72, 'rgba(9,22,40,0.62)');
-  dome.addColorStop(1, 'rgba(4,11,21,0.76)');
-  ctx.beginPath(); ctx.arc(cx, cy, R + 14, 0, TAU);
+  // 外圈辉光
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R + 24);
+  halo.addColorStop(0, 'rgba(14,165,233,0)');
+  halo.addColorStop(0.45, 'rgba(14,165,233,0.12)');
+  halo.addColorStop(1, 'rgba(14,165,233,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(cx, cy, R + 24, 0, TAU); ctx.fill();
+
+  // 天空穹顶（清新晴空底色）
+  const dome = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.04, cx, cy, R * 1.05);
+  dome.addColorStop(0, '#ffffff');
+  dome.addColorStop(0.58, '#ebf6ff');
+  dome.addColorStop(1, '#d6ecfb');
+  ctx.beginPath(); ctx.arc(cx, cy, R + 10, 0, TAU);
   ctx.fillStyle = dome; ctx.fill();
+
+  // 仰角质量带：≥60° 暖金、30°–60° 清新薄荷
+  ctx.beginPath(); ctx.arc(cx, cy, rOf(60), 0, TAU);
+  ctx.fillStyle = 'rgba(245,158,11,0.08)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, rOf(30), 0, TAU); ctx.arc(cx, cy, rOf(60), 0, TAU, true);
+  ctx.fillStyle = 'rgba(16,185,129,0.065)'; ctx.fill();
+
+  // 雷达扫描扇面
+  if (motion) {
+    const ang = (now / 4200 % 1) * TAU - Math.PI / 2;
+    if (typeof ctx.createConicGradient === 'function') {
+      const W = 1.15, f = W / TAU;
+      const g = ctx.createConicGradient(ang - W, cx, cy);
+      g.addColorStop(0, 'rgba(14,165,233,0)');
+      g.addColorStop(f * 0.995, 'rgba(14,165,233,0.16)');
+      g.addColorStop(f, 'rgba(14,165,233,0)');
+      g.addColorStop(1, 'rgba(14,165,233,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(2,132,199,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(ang), cy + R * Math.sin(ang)); ctx.stroke();
+    ctx.restore();
+  }
 
   // 地平圈
   ctx.save();
-  ctx.strokeStyle = 'rgba(127,193,240,0.45)';
-  ctx.lineWidth = 1.4;
-  ctx.shadowColor = 'rgba(127,193,240,0.55)';
-  ctx.shadowBlur = 12;
+  ctx.strokeStyle = 'rgba(14,165,233,0.55)';
+  ctx.lineWidth = 1.6;
+  ctx.shadowColor = 'rgba(14,165,233,0.32)';
+  ctx.shadowBlur = 10;
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
   ctx.restore();
 
   // 45° 辅助线与方位十字线
   ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(31,64,96,0.75)';
+  ctx.strokeStyle = 'rgba(14,116,144,0.14)';
   for (const a of [45, 135, 225, 315]) {
     const r = a * DEG;
     ctx.beginPath(); ctx.moveTo(cx, cy);
     ctx.lineTo(cx + R * Math.sin(r), cy - R * Math.cos(r)); ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(52,95,135,0.9)';
+  ctx.strokeStyle = 'rgba(14,116,144,0.24)';
   ctx.beginPath();
   ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
   ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
@@ -7998,12 +9905,12 @@ function drawSky() {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   for (const el of [15, 30, 45, 60, 75]) {
-    const r = (90 - el) / 90 * R;
-    ctx.strokeStyle = (el === 30 || el === 60) ? 'rgba(45,84,120,0.85)' : 'rgba(30,60,92,0.7)';
+    const r = rOf(el);
+    ctx.strokeStyle = (el === 30 || el === 60) ? 'rgba(14,116,144,0.28)' : 'rgba(14,116,144,0.15)';
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
     if (el === 30 || el === 60) {
-      ctx.fillStyle = 'rgba(125,156,186,0.9)';
-      ctx.fillText(el + '°', cx + 6, cy - r);
+      ctx.fillStyle = '#476a88';
+      ctx.fillText(el + '°', cx + 6, cy - r - 1);
     }
   }
 
@@ -8011,32 +9918,46 @@ function drawSky() {
   for (let k = 0; k < 72; k++) {
     const a = k * 5 * DEG;
     const major = k % 9 === 0;
-    const len = major ? 7 : 3.5;
-    ctx.strokeStyle = major ? 'rgba(127,193,240,0.6)' : 'rgba(90,133,175,0.32)';
+    const len = major ? 8 : 3.5;
+    ctx.strokeStyle = major ? 'rgba(2,132,199,0.58)' : 'rgba(14,116,144,0.24)';
+    ctx.lineWidth = major ? 1.4 : 1;
     ctx.beginPath();
     ctx.moveTo(cx + (R - len) * Math.sin(a), cy - (R - len) * Math.cos(a));
     ctx.lineTo(cx + R * Math.sin(a), cy - R * Math.cos(a));
     ctx.stroke();
   }
+  ctx.lineWidth = 1;
 
-  // 方位标注（沿半径 R+14 排布，左右留出文字宽度，避免被裁掉）
-  ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+  // 方位标注（沿半径 R+16 排布，左右留出文字宽度，避免被裁掉）
+  ctx.font = '600 11px ui-monospace, Menlo, Consolas, monospace';
   ctx.textBaseline = 'middle';
   const cardinals = [
-    { a: 0, text: 'N 0°', align: 'center', color: '#9ed4f7' },
-    { a: 90, text: 'E 90°', align: 'left', color: '#9db8d0' },
-    { a: 180, text: 'S 180°', align: 'center', color: '#9db8d0' },
-    { a: 270, text: 'W 270°', align: 'right', color: '#9db8d0' },
+    { a: 0, text: 'N 0°', align: 'center', color: '#0284c7' },
+    { a: 90, text: 'E 90°', align: 'left', color: '#3b5b78' },
+    { a: 180, text: 'S 180°', align: 'center', color: '#3b5b78' },
+    { a: 270, text: 'W 270°', align: 'right', color: '#3b5b78' },
   ];
   for (const c of cardinals) {
     const a = c.a * DEG;
     ctx.textAlign = c.align;
     ctx.fillStyle = c.color;
-    ctx.fillText(c.text, cx + (R + 14) * Math.sin(a), cy - (R + 14) * Math.cos(a));
+    ctx.fillText(c.text, cx + (R + 16) * Math.sin(a), cy - (R + 16) * Math.cos(a));
   }
+  // 正北小三角
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - R - 3); ctx.lineTo(cx - 4, cy - R - 9); ctx.lineTo(cx + 4, cy - R - 9);
+  ctx.closePath(); ctx.fill();
   ctx.textAlign = 'left';
 
-  if (!sel) return;
+  // 观测站（圆心，脉动光圈）
+  const sp = motion ? (now % 2200) / 2200 : 0.35;
+  ctx.strokeStyle = `rgba(14,165,233,${(0.5 * (1 - sp)).toFixed(3)})`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, 4 + sp * 12, 0, TAU); ctx.stroke();
+  drawGlowDot(ctx, cx, cy, 3.2, '#0ea5e9', 8);
+
+  if (!sel) { updateTelemetry(null); return; }
 
   const p = sel.pass;
   const track = passTrack(p);
@@ -8044,148 +9965,202 @@ function drawSky() {
   const rp = active ? visState.rp : 1;
   const t0 = p.riseTime.getTime(), span = (p.exitTime.getTime() - t0) || 1;
   const tCur = t0 + span * rp;
+  const mask = visState.mask;
+  const XY = pt => skyXY(cx, cy, R, pt.el, pt.az);
 
   // 地面遮挡区（画在轨迹之前，轨迹压在它上面才看得清）
-  drawSkyMask(ctx, cx, cy, R, visState.mask);
+  drawSkyMask(ctx, cx, cy, R, mask);
 
-  // 轨迹底影
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = 'rgba(120,160,200,0.26)';
+  // 计划轨迹（虚线）
+  ctx.save();
+  ctx.setLineDash([2, 5]);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(175,210,242,0.42)';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  for (let i = 0; i < track.length; i++) {
-    const q = skyXY(cx, cy, R, track[i].el, track[i].az);
-    if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
-  }
+  track.forEach((pt, i) => { const q = XY(pt); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
   ctx.stroke();
+  ctx.restore();
 
-  // 已飞过的部分：发光底 + 按仰角分段着色
+  // 已飞过的部分
   const flown = [];
   for (const pt of track) {
     if (pt.t > tCur) break;
     flown.push(pt);
   }
   const headPt = lookAtTime(tCur) || track[track.length - 1];
-  flown.push(headPt);
+  flown.push({ t: tCur, el: headPt.el, az: headPt.az });
 
   if (flown.length >= 2) {
+    // 发光底
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(120,200,255,0.55)';
-    ctx.shadowBlur = 10;
-    ctx.strokeStyle = 'rgba(160,215,255,0.7)';
-    ctx.lineWidth = 3.4;
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(110,200,255,0.75)';
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = 'rgba(140,210,255,0.26)';
+    ctx.lineWidth = 7;
     ctx.beginPath();
-    flown.forEach((pt, i) => {
-      const q = skyXY(cx, cy, R, pt.el, pt.az);
-      if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
-    });
+    flown.forEach((pt, i) => { const q = XY(pt); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
     ctx.stroke();
     ctx.restore();
 
-    ctx.lineWidth = 2.4;
-    const mask = visState.mask;
+    // 按仰角连续着色；两端任一落在遮挡区就把这段标红（不取方位平均值，避免跨 0°/360° 时算错）
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3;
     for (let i = 1; i < flown.length; i++) {
-      const a = skyXY(cx, cy, R, flown[i - 1].el, flown[i - 1].az);
-      const b = skyXY(cx, cy, R, flown[i].el, flown[i].az);
-      // 两端任一落在遮挡区就把这段标红（不取方位平均值，避免跨 0°/360° 时算错）
+      const a = XY(flown[i - 1]), b = XY(flown[i]);
       const blocked = isBlockedLook(flown[i - 1].el, flown[i - 1].az, mask) ||
                       isBlockedLook(flown[i].el, flown[i].az, mask);
-      ctx.strokeStyle = blocked ? 'rgba(248,113,113,0.95)' : elColor(Math.max(flown[i - 1].el, flown[i].el));
+      ctx.strokeStyle = blocked ? 'rgba(248,113,113,0.95)' : elRGBA((flown[i - 1].el + flown[i].el) / 2, 1);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    ctx.lineWidth = 1;
+    ctx.restore();
   }
 
-  // 运动方向箭头
+  // 彗尾：播放 / 拖动时在卫星身后拖出一段渐亮的光迹
+  if (active && flown.length >= 2) {
+    let tail = flown.filter(pt => pt.t >= tCur - span * 0.09);
+    if (tail.length < 2) tail = flown.slice(-2);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(200,240,255,0.9)';
+    ctx.shadowBlur = 10;
+    for (let i = 1; i < tail.length; i++) {
+      const k = i / (tail.length - 1);
+      const a = XY(tail[i - 1]), b = XY(tail[i]);
+      ctx.strokeStyle = `rgba(235,248,255,${(0.1 + 0.8 * k).toFixed(3)})`;
+      ctx.lineWidth = 1.2 + 4.2 * k;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 运动方向（V 形箭头）
+  ctx.save();
+  ctx.strokeStyle = 'rgba(230,242,255,0.8)';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   for (const m of [0.25, 0.5, 0.75]) {
     const i = Math.min(track.length - 2, Math.max(1, Math.floor(track.length * m)));
-    const a = skyXY(cx, cy, R, track[i].el, track[i].az);
-    const b = skyXY(cx, cy, R, track[i + 1].el, track[i + 1].az);
+    const a = XY(track[i]), b = XY(track[i + 1]);
     const ang = Math.atan2(b.y - a.y, b.x - a.x);
-    ctx.fillStyle = 'rgba(215,230,245,0.85)';
     ctx.beginPath();
-    ctx.moveTo(b.x, b.y);
-    ctx.lineTo(b.x - 7 * Math.cos(ang - 0.42), b.y - 7 * Math.sin(ang - 0.42));
-    ctx.lineTo(b.x - 7 * Math.cos(ang + 0.42), b.y - 7 * Math.sin(ang + 0.42));
-    ctx.closePath(); ctx.fill();
+    ctx.moveTo(b.x - 6 * Math.cos(ang - 0.6), b.y - 6 * Math.sin(ang - 0.6));
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(b.x - 6 * Math.cos(ang + 0.6), b.y - 6 * Math.sin(ang + 0.6));
+    ctx.stroke();
   }
+  ctx.restore();
 
-  const risePt = skyXY(cx, cy, R, track[0].el, track[0].az);
-  const exitPt = skyXY(cx, cy, R, track[track.length - 1].el, track[track.length - 1].az);
+  const risePt = XY(track[0]);
+  const exitPt = XY(track[track.length - 1]);
   const peakPt = skyXY(cx, cy, R, p.maxElevation, p.peakAzimuth);
 
   // 入境 / 出境 / 最高点标记
-  ctx.fillStyle = '#4ade80';
-  ctx.beginPath(); ctx.arc(risePt.x, risePt.y, 4.5, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#f87171';
-  ctx.beginPath(); ctx.arc(exitPt.x, exitPt.y, 4.5, 0, TAU); ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(74,222,128,0.45)';
+  ctx.beginPath(); ctx.arc(risePt.x, risePt.y, 8, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(248,113,113,0.45)';
+  ctx.beginPath(); ctx.arc(exitPt.x, exitPt.y, 8, 0, TAU); ctx.stroke();
+  drawGlowDot(ctx, risePt.x, risePt.y, 4.6, '#4ade80');
+  drawGlowDot(ctx, exitPt.x, exitPt.y, 4.6, '#f87171');
+  if (motion) {
+    const pp = (now % 1800) / 1800;
+    ctx.strokeStyle = `rgba(250,204,21,${(0.6 * (1 - pp)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(peakPt.x, peakPt.y, 7 + pp * 10, 0, TAU); ctx.stroke();
+  }
   ctx.save();
   ctx.translate(peakPt.x, peakPt.y);
   ctx.rotate(Math.PI / 4);
+  ctx.shadowColor = 'rgba(250,204,21,0.95)';
+  ctx.shadowBlur = 14;
   ctx.fillStyle = '#facc15';
   ctx.fillRect(-5, -5, 10, 10);
   ctx.restore();
+  ctx.lineWidth = 1;
 
-  ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  const clampX = v => clamp(v, 6, cssW - 96);
-  const clampY = v => clamp(v, 16, cssH - 8);
-  ctx.fillStyle = '#4ade80';
-  ctx.fillText('入境 ' + fmtHMS(p.riseTime), clampX(risePt.x + 9), clampY(risePt.y - 7));
-  ctx.fillStyle = '#f87171';
-  ctx.fillText('出境 ' + fmtHMS(p.exitTime), clampX(exitPt.x + 9), clampY(exitPt.y + 15));
-  ctx.fillStyle = '#facc15';
-  ctx.fillText('最高 ' + p.maxElevation.toFixed(1) + '°', clampX(peakPt.x + 9), clampY(peakPt.y - 7));
+  drawPill(ctx, '入境 ' + fmtHMS(p.riseTime), risePt.x + 11, risePt.y - 13, '#059669', cssW, cssH);
+  drawPill(ctx, '出境 ' + fmtHMS(p.exitTime), exitPt.x + 11, exitPt.y + 15, '#dc2626', cssW, cssH);
+  drawPill(ctx, '最高 ' + p.maxElevation.toFixed(1) + '°', peakPt.x + 13, peakPt.y - 3, '#d97706', cssW, cssH);
+
+  // 视线：观测站 → 卫星（虚线流动）
+  const drawLOS = (q, alpha) => {
+    const lg = ctx.createLinearGradient(cx, cy, q.x, q.y);
+    lg.addColorStop(0, 'rgba(14,165,233,0.12)');
+    lg.addColorStop(1, `rgba(2,132,199,${alpha})`);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.lineDashOffset = motion ? -now / 45 : 0;
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(q.x, q.y); ctx.stroke();
+    ctx.restore();
+  };
+
+  // 空闲预览：一颗光点沿轨迹循环巡航，提示运动方向
+  if (!active && motion) {
+    const gp = ghostProgress(now);
+    const lk = lookAtTime(t0 + span * gp);
+    if (lk) {
+      const q = XY(lk);
+      const fade = clamp(Math.min(gp / 0.06, (1 - gp) / 0.06), 0, 1);
+      drawLOS(q, (0.45 * fade).toFixed(3));
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.shadowColor = 'rgba(210,242,255,0.95)';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = 'rgba(240,250,255,0.95)';
+      ctx.beginPath(); ctx.arc(q.x, q.y, 3.6, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+  }
 
   // 悬停探针（与时间轴联动）
   if (visState.hoverProg != null && !visState.dragging) {
     const lk = lookAtTime(t0 + span * visState.hoverProg);
     if (lk) {
-      const q = skyXY(cx, cy, R, lk.el, lk.az);
+      const q = XY(lk);
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
       ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(q.x, q.y, 10, 0, TAU); ctx.stroke();
       ctx.restore();
     }
   }
 
-  // 当前卫星位置（脉动光点）
+  // 当前卫星位置：视线 + 扩散光环 + 卫星图标
   if (active) {
-    const q = skyXY(cx, cy, R, headPt.el, headPt.az);
-    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 330);
-    ctx.strokeStyle = 'rgba(158,212,247,' + (0.25 + 0.4 * (1 - pulse)).toFixed(3) + ')';
+    const q = XY(headPt);
+    drawLOS(q, 0.8);
+    const pulse = motion ? (now % 1400) / 1400 : 0.4;
+    ctx.strokeStyle = `rgba(158,212,247,${(0.65 * (1 - pulse)).toFixed(3)})`;
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(q.x, q.y, 8 + pulse * 5, 0, TAU); ctx.stroke();
-    ctx.save();
-    ctx.shadowColor = 'rgba(190,230,255,0.95)';
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(q.x, q.y, 4.6, 0, TAU); ctx.fill();
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(q.x, q.y, 8 + pulse * 14, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 1;
+    const dt = span * 0.012;
+    let qa, qb;
+    if (tCur - t0 < dt) {
+      const n = lookAtTime(t0 + dt);
+      qa = q; qb = n ? XY(n) : q;
+    } else {
+      const pv = lookAtTime(tCur - dt);
+      qa = pv ? XY(pv) : q; qb = q;
+    }
+    const ang = (qa === qb) ? 0 : Math.atan2(qb.y - qa.y, qb.x - qa.x);
+    drawSatIcon(ctx, q.x, q.y, ang, elRGBA(headPt.el, 1));
   }
 
-  // 左上角实时读数
-  const infoT = (visState.hoverProg != null && !visState.dragging) ? t0 + span * visState.hoverProg
-              : active ? tCur : null;
-  if (infoT != null) {
-    const lk = lookAtTime(infoT);
-    if (lk) {
-      const tag = (visState.hoverProg != null && !visState.dragging) ? '悬停' : '当前';
-      const text = `${tag} ${fmtHMS(new Date(infoT))}   仰角 ${lk.el.toFixed(1)}°   方位 ${lk.az.toFixed(1)}°`;
-      ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      const tw = ctx.measureText(text).width;
-      roundRectPath(ctx, 9, 9, tw + 18, 24, 7);
-      ctx.fillStyle = 'rgba(6,16,30,0.82)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(120,175,225,0.38)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#9ed4f7';
-      ctx.fillText(text, 18, 21.5);
-    }
-  }
+  // 遥测读数：悬停 > 播放/拖动 > 峰值时刻
+  const hovering = visState.hoverProg != null && !visState.dragging;
+  let infoT, mode;
+  if (hovering) { infoT = t0 + span * visState.hoverProg; mode = 'hover'; }
+  else if (active) { infoT = tCur; mode = 'live'; }
+  else { infoT = p.maxElevationTime.getTime(); mode = 'peak'; }
+  updateTelemetry(infoT, mode, t0, span);
 }
 
 function drawElev() {
@@ -8193,19 +10168,21 @@ function drawElev() {
   const canvas = document.getElementById('elCanvas');
   const cssW = visState.elW, cssH = visState.elH;
   const ctx = setupCanvas(canvas, cssW, cssH);
+  const now = performance.now();
+  const motion = visMotionOn();
   const padL = EL_PAD.l, padR = EL_PAD.r, padT = EL_PAD.t, padB = EL_PAD.b;
   const plotW = Math.max(40, cssW - padL - padR);
   const plotH = Math.max(40, cssH - padT - padB);
   const plotB = padT + plotH;
   const railY = cssH - 17;
 
-  // 底板
+  // 底板（清新晴空卡片）
   const bgGrad = ctx.createLinearGradient(0, 0, 0, cssH);
-  bgGrad.addColorStop(0, 'rgba(12,30,52,0.72)');
-  bgGrad.addColorStop(1, 'rgba(5,13,25,0.78)');
-  roundRectPath(ctx, 0.5, 0.5, cssW - 1, cssH - 1, 12);
+  bgGrad.addColorStop(0, '#ffffff');
+  bgGrad.addColorStop(1, '#eef7ff');
+  roundRectPath(ctx, 0.5, 0.5, cssW - 1, cssH - 1, 16);
   ctx.fillStyle = bgGrad; ctx.fill();
-  ctx.strokeStyle = 'rgba(64,110,155,0.42)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = 'rgba(14,116,144,0.16)'; ctx.lineWidth = 1; ctx.stroke();
 
   if (!sel) return;
 
@@ -8216,6 +10193,13 @@ function drawElev() {
   const yOf = el => padT + (1 - el / 90) * plotH;
   const active = visState.progress != null;
   const rp = active ? visState.rp : 0;
+  const last = track[track.length - 1];
+
+  // 仰角质量带
+  ctx.fillStyle = 'rgba(245,158,11,0.07)';
+  ctx.fillRect(padL, yOf(90), plotW, yOf(60) - yOf(90));
+  ctx.fillStyle = 'rgba(16,185,129,0.055)';
+  ctx.fillRect(padL, yOf(60), plotW, yOf(30) - yOf(60));
 
   // 仰角网格
   ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
@@ -8223,9 +10207,9 @@ function drawElev() {
   ctx.textBaseline = 'middle';
   for (let el = 0; el <= 90; el += 15) {
     const y = yOf(el);
-    ctx.strokeStyle = el % 30 === 0 ? 'rgba(45,84,120,0.7)' : 'rgba(27,56,83,0.55)';
+    ctx.strokeStyle = el % 30 === 0 ? 'rgba(14,116,144,0.2)' : 'rgba(14,116,144,0.1)';
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cssW - padR, y); ctx.stroke();
-    ctx.fillStyle = el % 30 === 0 ? '#8fadc9' : '#6b88a5';
+    ctx.fillStyle = el % 30 === 0 ? '#3b5b78' : '#7391ac';
     ctx.fillText(el + '°', padL - 8, y);
   }
 
@@ -8236,9 +10220,9 @@ function drawElev() {
   for (let k = 0; k <= nTick; k++) {
     const t = t0 + span * k / nTick;
     const x = xOf(t);
-    ctx.strokeStyle = 'rgba(27,56,83,0.5)';
+    ctx.strokeStyle = 'rgba(14,116,144,0.1)';
     ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, plotB); ctx.stroke();
-    ctx.fillStyle = (k === 0 || k === nTick) ? '#8fadc9' : '#6b88a5';
+    ctx.fillStyle = (k === 0 || k === nTick) ? '#3b5b78' : '#7391ac';
     ctx.fillText(fmtMS(new Date(t)), x, plotB + 9);
   }
 
@@ -8247,26 +10231,48 @@ function drawElev() {
     const ym = yOf(p.minEl);
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = 'rgba(250,204,21,0.4)';
+    ctx.strokeStyle = 'rgba(217,119,6,0.5)';
     ctx.beginPath(); ctx.moveTo(padL, ym); ctx.lineTo(cssW - padR, ym); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = 'rgba(250,204,21,0.75)';
+    ctx.fillStyle = '#b45309';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.fillText('起跟 ' + p.minEl + '°', padL + 5, ym - 3);
   }
 
+  // 仰角 → 纵坐标的色带渐变（曲线越高越偏金色）
+  const ramp = alphaFn => {
+    const g = ctx.createLinearGradient(0, yOf(90), 0, yOf(0));
+    for (const s of EL_STOPS) g.addColorStop((90 - s[0]) / 90, elRGBA(s[0], alphaFn(s[0])));
+    return g;
+  };
+  const curvePath = () => {
+    ctx.beginPath();
+    ctx.moveTo(xOf(track[0].t), yOf(track[0].el));
+    for (let i = 1; i < track.length; i++) ctx.lineTo(xOf(track[i].t), yOf(track[i].el));
+  };
+  const areaPath = () => {
+    curvePath();
+    ctx.lineTo(xOf(last.t), plotB);
+    ctx.lineTo(xOf(track[0].t), plotB);
+    ctx.closePath();
+  };
+
   // 曲线填充
-  ctx.beginPath();
-  ctx.moveTo(xOf(track[0].t), yOf(track[0].el));
-  for (let i = 1; i < track.length; i++) ctx.lineTo(xOf(track[i].t), yOf(track[i].el));
-  ctx.lineTo(xOf(track[track.length - 1].t), plotB);
-  ctx.lineTo(xOf(track[0].t), plotB);
-  ctx.closePath();
-  const grad = ctx.createLinearGradient(0, padT, 0, plotB);
-  grad.addColorStop(0, 'rgba(56,189,248,0.34)');
-  grad.addColorStop(1, 'rgba(56,189,248,0.02)');
-  ctx.fillStyle = grad; ctx.fill();
+  areaPath();
+  ctx.fillStyle = ramp(e => (0.08 + e / 90 * 0.2).toFixed(3));
+  ctx.fill();
+
+  // 已走过的区域加亮
+  if (active && rp > 0) {
+    const px = xOf(t0 + span * rp);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT - 2, px - padL, plotH + 2); ctx.clip();
+    areaPath();
+    ctx.fillStyle = ramp(e => (0.2 + e / 90 * 0.32).toFixed(3));
+    ctx.fill();
+    ctx.restore();
+  }
 
   // 地面遮挡：遮蔽角随方位变化 → 在这里是一条随时间变化的曲线，而不是水平线。
   // 曲线与 x 轴之间就是「低于该方位遮蔽角」的区域，轨迹落进去即为被遮挡。
@@ -8276,7 +10282,7 @@ function drawElev() {
     ctx.beginPath();
     ctx.moveTo(xOf(track[0].t), yOf(mAt(track[0])));
     for (let i = 1; i < track.length; i++) ctx.lineTo(xOf(track[i].t), yOf(mAt(track[i])));
-    ctx.lineTo(xOf(track[track.length - 1].t), plotB);
+    ctx.lineTo(xOf(last.t), plotB);
     ctx.lineTo(xOf(track[0].t), plotB);
     ctx.closePath();
     ctx.fillStyle = 'rgba(248,113,113,0.12)';
@@ -8297,21 +10303,21 @@ function drawElev() {
     ctx.fillText('遮蔽角', clamp(xOf(track[0].t) + 5, 6, cssW - 60), clamp(yOf(mAt(track[0])) - 3, 12, plotB - 2));
   }
 
-  // 仰角曲线
-  ctx.beginPath();
-  ctx.moveTo(xOf(track[0].t), yOf(track[0].el));
-  for (let i = 1; i < track.length; i++) ctx.lineTo(xOf(track[i].t), yOf(track[i].el));
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 2;
+  // 仰角曲线（色带描边 + 辉光）
+  curvePath();
   ctx.save();
-  ctx.shadowColor = 'rgba(56,189,248,0.65)';
-  ctx.shadowBlur = 10;
+  ctx.strokeStyle = ramp(() => 1);
+  ctx.lineWidth = 2.6;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(56,189,248,0.6)';
+  ctx.shadowBlur = 12;
   ctx.stroke();
   ctx.restore();
 
-  // 被遮挡的弧段标红（覆盖在蓝色曲线之上）
+  // 被遮挡的弧段标红（覆盖在曲线之上）
   if (maskList.length) {
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.8;
     ctx.strokeStyle = 'rgba(248,113,113,0.95)';
     for (let i = 1; i < track.length; i++) {
       const blocked = isBlockedLook(track[i - 1].el, track[i - 1].az, maskList) ||
@@ -8328,17 +10334,19 @@ function drawElev() {
   // 入境 / 最高 / 出境 标记
   const tPeak = p.maxElevationTime.getTime();
   const marks = [
-    { t: t0, color: '#4ade80', label: '入境' },
-    { t: tPeak, color: '#facc15', label: '最高 ' + p.maxElevation.toFixed(1) + '°' },
-    { t: t1, color: '#f87171', label: '出境' },
+    { t: t0, color: '#059669', label: '入境' },
+    { t: tPeak, color: '#d97706', label: '最高 ' + p.maxElevation.toFixed(1) + '°' },
+    { t: t1, color: '#dc2626', label: '出境' },
   ];
+  ctx.save();
   ctx.setLineDash([3, 3]);
+  ctx.globalAlpha = 0.7;
   for (const m of marks) {
     ctx.strokeStyle = m.color;
     ctx.beginPath(); ctx.moveTo(xOf(m.t), padT); ctx.lineTo(xOf(m.t), plotB); ctx.stroke();
   }
-  ctx.setLineDash([]);
-  ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
+  ctx.restore();
+  ctx.font = '600 11px ui-monospace, Menlo, Consolas, monospace';
   ctx.textBaseline = 'bottom';
   for (const m of marks) {
     const wpx = ctx.measureText(m.label).width;
@@ -8349,27 +10357,56 @@ function drawElev() {
     ctx.fillText(m.label, clamp(x, 6, Math.max(6, cssW - wpx - 6)), padT - 6);
   }
 
+  // 峰值点：发光菱形 + 扩散光环
+  const pkX = xOf(tPeak), pkY = yOf(p.maxElevation);
+  if (motion) {
+    const pp = (now % 1800) / 1800;
+    ctx.strokeStyle = `rgba(250,204,21,${(0.6 * (1 - pp)).toFixed(3)})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(pkX, pkY, 6 + pp * 9, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+  ctx.save();
+  ctx.translate(pkX, pkY);
+  ctx.rotate(Math.PI / 4);
+  ctx.shadowColor = 'rgba(250,204,21,0.95)';
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(-4, -4, 8, 8);
+  ctx.restore();
+
   // 时间轴导轨 + 滑块
   const railX0 = padL, railX1 = cssW - padR;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(45,84,120,0.95)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(14,116,144,0.18)';
+  ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(railX0, railY); ctx.lineTo(railX1, railY); ctx.stroke();
   const kx = railX0 + (railX1 - railX0) * rp;
   const railGrad = ctx.createLinearGradient(railX0, 0, railX1, 0);
-  railGrad.addColorStop(0, 'rgba(88,166,255,0.9)');
-  railGrad.addColorStop(1, 'rgba(127,193,240,0.9)');
+  railGrad.addColorStop(0, 'rgba(74,222,128,0.95)');
+  railGrad.addColorStop(0.5, 'rgba(56,189,248,0.95)');
+  railGrad.addColorStop(1, 'rgba(191,90,242,0.95)');
   ctx.strokeStyle = railGrad;
-  ctx.beginPath(); ctx.moveTo(railX0, railY); ctx.lineTo(kx, railY); ctx.stroke();
   ctx.save();
-  ctx.shadowColor = 'rgba(127,193,240,0.9)';
-  ctx.shadowBlur = 12;
-  ctx.fillStyle = '#eaf6ff';
-  ctx.beginPath(); ctx.arc(kx, railY, 6.5, 0, TAU); ctx.fill();
+  ctx.shadowColor = 'rgba(56,189,248,0.8)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.moveTo(railX0, railY); ctx.lineTo(Math.max(railX0 + 0.1, kx), railY); ctx.stroke();
   ctx.restore();
-  ctx.strokeStyle = '#2e6da4';
+  // 导轨上的入境 / 最高 / 出境刻点
+  for (const m of marks) {
+    const mx = railX0 + (railX1 - railX0) * ((m.t - t0) / span);
+    ctx.fillStyle = m.color;
+    ctx.beginPath(); ctx.arc(mx, railY, 2.4, 0, TAU); ctx.fill();
+  }
+  ctx.save();
+  ctx.shadowColor = 'rgba(127,193,240,0.95)';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = '#eaf6ff';
+  ctx.beginPath(); ctx.arc(kx, railY, 7, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(kx, railY, 6.5, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(kx, railY, 7, 0, TAU); ctx.stroke();
   ctx.lineWidth = 1;
   ctx.lineCap = 'butt';
 
@@ -8378,21 +10415,43 @@ function drawElev() {
     const tt = t0 + span * rp;
     const lk = lookAtTime(tt) || trackPointAt(track, tt);
     const px = xOf(tt), py = yOf(lk.el);
+    const vg = ctx.createLinearGradient(0, padT, 0, plotB);
+    vg.addColorStop(0, 'rgba(223,242,255,0.05)');
+    vg.addColorStop(1, 'rgba(223,242,255,0.55)');
     ctx.save();
     ctx.setLineDash([2, 3]);
-    ctx.strokeStyle = 'rgba(223,242,255,0.5)';
+    ctx.strokeStyle = vg;
     ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, plotB); ctx.stroke();
     ctx.restore();
+    const pulse = motion ? (now % 1400) / 1400 : 0.4;
+    ctx.strokeStyle = `rgba(158,212,247,${(0.6 * (1 - pulse)).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(px, py, 6 + pulse * 10, 0, TAU); ctx.stroke();
     ctx.save();
     ctx.shadowColor = 'rgba(158,212,247,0.95)';
     ctx.shadowBlur = 14;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.fill();
     ctx.restore();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = elRGBA(lk.el, 1);
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.stroke();
     ctx.lineWidth = 1;
+  } else if (motion && visState.hoverProg == null) {
+    // 空闲预览光点（与天图同步）
+    const gp = ghostProgress(now);
+    const tg = t0 + span * gp;
+    const lk = lookAtTime(tg);
+    if (lk) {
+      const fade = clamp(Math.min(gp / 0.06, (1 - gp) / 0.06), 0, 1);
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.shadowColor = 'rgba(210,242,255,0.95)';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = 'rgba(240,250,255,0.95)';
+      ctx.beginPath(); ctx.arc(xOf(tg), yOf(lk.el), 3.4, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
   }
 
   // 悬停探针 + 读数提示框
@@ -8412,14 +10471,1186 @@ function drawElev() {
         ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, TAU); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.beginPath(); ctx.arc(hx, hy, 1.6, 0, TAU); ctx.fill();
+        ctx.lineWidth = 1;
       }
       drawTooltip(ctx, hx, padT + 2, [
-        { text: fmtHMS(new Date(th)), color: '#dff2ff' },
-        { text: '仰角 ' + lk.el.toFixed(1) + '°', color: elColor(lk.el) },
-        { text: '方位 ' + lk.az.toFixed(1) + '°', color: '#9ed4f7' },
-        { text: 'T+' + elapsedStr(th - t0) + ' / ' + elapsedStr(span), color: '#7d9cba' },
+        { text: fmtHMS(new Date(th)), color: '#0f2942' },
+        { text: '仰角 ' + lk.el.toFixed(1) + '°', color: elRGBA(lk.el, 1) },
+        { text: '方位 ' + lk.az.toFixed(1) + '°', color: '#0284c7' },
+        { text: 'T+' + elapsedStr(th - t0) + ' / ' + elapsedStr(span), color: '#64748b' },
       ], cssW, cssH);
     }
+  }
+}
+
+// ---------- 遥测读数卡 ----------
+const TM_C = 2 * Math.PI * 17;               // 读数环周长（r = 17）
+const tmCache = {};
+function tmSet(id, prop, val) {
+  const key = id + '|' + prop;
+  if (tmCache[key] === val) return;
+  tmCache[key] = val;
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (prop === 'html') el.innerHTML = val;
+  else if (prop === 'text') el.textContent = val;
+  else el.style.setProperty(prop, val);
+}
+function compassName(az) {
+  return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(az / 45) % 8];
+}
+function mmss(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function updateTelemetry(tMs, mode, t0, span) {
+  const pill = document.getElementById('visModePill');
+  if (tMs == null) {
+    if (pill) pill.style.display = 'none';
+    return;
+  }
+  if (pill) {
+    if (pill.style.display) pill.style.display = '';
+    if (pill.dataset.mode !== mode) pill.dataset.mode = mode;
+  }
+  const label = mode === 'live' ? '实时' : mode === 'hover' ? '悬停' : '峰值时刻';
+  tmSet('visModeText', 'text', label + ' ' + fmtHMS(new Date(tMs)));
+
+  const lk = lookAtTime(tMs);
+  if (!lk) return;
+  const el = lk.el;
+  tmSet('tmEl', 'html', el.toFixed(1) + '<small>°</small>');
+  tmSet('tmElArc', 'stroke-dashoffset', (TM_C * (1 - clamp(el, 0, 90) / 90)).toFixed(2) + 'px');
+  tmSet('tmElArc', 'stroke', elRGBA(el, 1));
+
+  const az = ((lk.az % 360) + 360) % 360;
+  tmSet('tmAz', 'html', az.toFixed(1) + '<small>° ' + compassName(az) + '</small>');
+  // 指针角度展开成连续值，跨越 0°/360° 时不会反向转一整圈
+  let ang = az;
+  if (tmCache.azUnwrap != null) {
+    const d = ((az - tmCache.azUnwrap) % 360 + 540) % 360 - 180;
+    ang = tmCache.azUnwrap + d;
+  }
+  tmCache.azUnwrap = ang;
+  tmSet('tmAzNeedle', 'transform', 'rotate(' + ang.toFixed(1) + 'deg)');
+
+  if (lk.range != null && Number.isFinite(lk.range)) {
+    tmSet('tmRange', 'html', Math.round(lk.range).toLocaleString('en-US') + '<small>km</small>');
+    // 斜距越近信号越强：约 500 km 满格，3000 km 一格
+    const q = clamp(1 - (lk.range - 500) / 2500, 0, 1);
+    const n = Math.max(1, Math.ceil(q * 5));
+    if (tmCache.bars !== n) {
+      tmCache.bars = n;
+      const bars = document.querySelectorAll('#tmBars span');
+      bars.forEach((b, i) => b.classList.toggle('on', i < n));
+    }
+  } else {
+    tmSet('tmRange', 'html', '—');
+  }
+
+  const prog = clamp((tMs - t0) / span, 0, 1);
+  tmSet('tmProg', 'html', 'T+' + mmss(tMs - t0) + '<small>/ ' + mmss(span) + '</small>');
+  tmSet('tmProgArc', 'stroke-dashoffset', (TM_C * (1 - prog)).toFixed(2) + 'px');
+}
+
+// ---------- 空闲动效循环（雷达扫描 / 预览光点 / 峰值光环） ----------
+const visAmb = { raf: null, last: 0, visible: true };
+function visAmbientWanted() {
+  if (!visMotionOn() || document.hidden || !visAmb.visible || !visState.selected) return false;
+  const content = document.getElementById('visContent');
+  const sky = document.getElementById('skyCanvas');
+  return !!(content && content.style.display !== 'none' && sky && sky.offsetParent !== null);
+}
+function visAmbientTick(now) {
+  visAmb.raf = null;
+  if (!visAmbientWanted()) return;
+  // 播放 / 拖动时由 renderFrame 负责重绘，这里只在空闲时补帧（约 30 fps）
+  if (visState.raf == null && now - visAmb.last >= 33) {
+    visAmb.last = now;
+    drawSky();
+    drawElev();
+    drawGlobe();
+  }
+  visAmb.raf = requestAnimationFrame(visAmbientTick);
+}
+function ensureVisAmbient() {
+  if (visAmb.raf == null && visAmbientWanted()) visAmb.raf = requestAnimationFrame(visAmbientTick);
+}
+
+// ---------- 播放速度 ----------
+function visBaseDur(sel) {
+  const durSec = (sel.pass.exitTime.getTime() - sel.pass.riseTime.getTime()) / 1000;
+  return clamp(durSec * 16, 6500, 13000);
+}
+function setVisSpeed(s) {
+  const speed = s > 0 ? s : 1;
+  visState.speed = speed;
+  document.querySelectorAll('.vis-speed button').forEach(b =>
+    b.classList.toggle('active', parseFloat(b.dataset.speed) === speed));
+  // 播放中切换速度：以当前进度为新起点重新计时，画面不跳
+  if (visState.playing && visState.selected) {
+    const cur = visState.progress || 0;
+    visState.animBaseProgress = cur;
+    visState.animStart = performance.now();
+    visState.animDur = visBaseDur(visState.selected) * (1 - cur) / speed;
+  }
+}
+
+// ==================== 过境时间线（甘特 / 山峰图） ====================
+const TL = { lanes: [], hits: [], hover: null, laneH: 34, axisH: 30, timer: null, multiStation: false };
+
+function buildTimeline() {
+  const panel = document.getElementById('timelinePanel');
+  if (!panel) return;
+  const has = lastData && lastData.flat.length > 0;
+  panel.style.display = has ? '' : 'none';
+  if (!has) {
+    if (TL.timer) { clearInterval(TL.timer); TL.timer = null; }
+    TL.lanes = []; TL.hits = []; TL.hover = null;
+    return;
+  }
+  const map = new Map();
+  TL.lanes = [];
+  for (const e of lastData.flat) {
+    const key = e.station.id + '|' + e.sat.noradId;
+    let lane = map.get(key);
+    if (!lane) {
+      lane = { key, sat: e.sat, station: e.station, entries: [] };
+      map.set(key, lane);
+      TL.lanes.push(lane);
+    }
+    lane.entries.push(e);
+  }
+  TL.multiStation = new Set(lastData.flat.map(e => e.station.id)).size > 1;
+  TL.hover = null;
+  const badge = document.getElementById('tlBadge');
+  if (badge) badge.textContent = `${TL.lanes.length} 条轨道 · ${lastData.flat.length} 次过境`;
+  drawTimeline();
+  // 每 15 秒刷新一次「当前时刻」竖线
+  if (!TL.timer) TL.timer = setInterval(() => {
+    if (!document.hidden && lastData) drawTimeline();
+  }, 15000);
+}
+
+function drawTimeline() {
+  const cv = document.getElementById('tlCanvas');
+  const wrap = document.getElementById('tlWrap');
+  if (!cv || !wrap || !lastData || !TL.lanes.length) return;
+  if (wrap.offsetParent === null) return;
+  const W = Math.max(320, wrap.clientWidth);
+  const labelW = W < 560 ? 108 : 168;
+  const laneH = TL.laneH, axisH = TL.axisH;
+  const H = axisH + TL.lanes.length * laneH + 10;
+  const ctx = setupCanvas(cv, W, H);
+  const t0 = lastData.startMs;
+  const t1 = t0 + (lastData.params.hours || 24) * 3600e3;
+  const x0 = labelW + 8, x1 = W - 16;
+  const xOf = t => x0 + (t - t0) / (t1 - t0) * (x1 - x0);
+  const nowMs = Date.now();
+  const selId = visState.selected && visState.selected.id;
+  TL.hits = [];
+
+  // 泳道底纹（清新浅蓝白）
+  TL.lanes.forEach((lane, i) => {
+    const y = axisH + i * laneH;
+    if (i % 2 === 0) {
+      ctx.fillStyle = 'rgba(14,165,233,0.035)';
+      ctx.fillRect(0, y, W, laneH);
+    }
+    if (selId && lane.entries.some(e => e.id === selId)) {
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, 'rgba(14,165,233,0.14)');
+      g.addColorStop(1, 'rgba(20,184,166,0.03)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, y, W, laneH);
+    }
+  });
+
+  // 时间刻度（北京时间整点对齐；跨日处加粗并标出日期）
+  const pxPerHour = (x1 - x0) / ((t1 - t0) / 3600e3);
+  const stepH = [1, 2, 3, 4, 6, 12, 24].find(s => s * pxPerHour >= 58) || 24;
+  const stepMs = stepH * 3600e3;
+  let tick = Math.ceil((t0 + BJ_OFFSET) / stepMs) * stepMs - BJ_OFFSET;
+  ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  for (; tick <= t1; tick += stepMs) {
+    const x = xOf(tick);
+    const bj = new Date(tick + BJ_OFFSET);
+    const midnight = bj.getUTCHours() === 0;
+    ctx.strokeStyle = midnight ? 'rgba(124,58,237,0.35)' : 'rgba(14,116,144,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, axisH - 4); ctx.lineTo(x, H - 6); ctx.stroke();
+    ctx.fillStyle = midnight ? '#7c3aed' : '#5b7894';
+    const label = midnight
+      ? `${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(bj.getUTCDate()).padStart(2, '0')}`
+      : `${String(bj.getUTCHours()).padStart(2, '0')}:00`;
+    const nearNow = nowMs >= t0 && nowMs <= t1 && Math.abs(x - xOf(nowMs)) < 50;
+    if (x > x0 + 14 && x < x1 - 14 && !nearNow) ctx.fillText(label, x, axisH / 2);
+  }
+  // 轴线
+  ctx.strokeStyle = 'rgba(14,116,144,0.16)';
+  ctx.beginPath(); ctx.moveTo(0, axisH - 0.5); ctx.lineTo(W, axisH - 0.5); ctx.stroke();
+  ctx.strokeStyle = 'rgba(14,116,144,0.1)';
+  ctx.beginPath(); ctx.moveTo(labelW, axisH); ctx.lineTo(labelW, H); ctx.stroke();
+
+  // 泳道标签
+  ctx.textAlign = 'left';
+  TL.lanes.forEach((lane, i) => {
+    const y = axisH + i * laneH;
+    const color = satColor(lane.sat);
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = color;
+    roundRectPath(ctx, 12, y + laneH / 2 - 4.5, 9, 9, 2.5);
+    ctx.fill();
+    ctx.restore();
+    const maxTextW = labelW - 34;
+    const fit = (txt, font) => {
+      ctx.font = font;
+      if (ctx.measureText(txt).width <= maxTextW) return txt;
+      let s = txt;
+      while (s.length > 1 && ctx.measureText(s + '…').width > maxTextW) s = s.slice(0, -1);
+      return s + '…';
+    };
+    const name = displayName(lane.sat);
+    if (TL.multiStation) {
+      ctx.fillStyle = '#0f2942';
+      ctx.fillText(fit(name, '600 11.5px ' + getComputedStyle(document.body).fontFamily), 28, y + laneH / 2 - 6);
+      ctx.fillStyle = '#5b7894';
+      ctx.fillText(fit(lane.station.name + ' · ' + lane.entries.length + ' 次', '10px ui-monospace, Menlo, Consolas, monospace'), 28, y + laneH / 2 + 8);
+    } else {
+      ctx.fillStyle = '#0f2942';
+      ctx.fillText(fit(name, '600 11.5px ' + getComputedStyle(document.body).fontFamily), 28, y + laneH / 2 - 6);
+      ctx.fillStyle = '#5b7894';
+      ctx.fillText(fit('#' + lane.sat.noradId + ' · ' + lane.entries.length + ' 次', '10px ui-monospace, Menlo, Consolas, monospace'), 28, y + laneH / 2 + 8);
+    }
+  });
+
+  // 过境山峰
+  let selHit = null;
+  TL.lanes.forEach((lane, i) => {
+    const laneTop = axisH + i * laneH;
+    const base = laneTop + laneH - 6;
+    // 泳道基线
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.beginPath(); ctx.moveTo(x0, base + 0.5); ctx.lineTo(x1, base + 0.5); ctx.stroke();
+    for (const e of lane.entries) {
+      const p = e.pass;
+      let xa = xOf(p.riseTime.getTime()), xb = xOf(p.exitTime.getTime());
+      let xp = xOf(p.maxElevationTime.getTime());
+      if (xb - xa < 6) { const c = (xa + xb) / 2; xa = c - 3; xb = c + 3; xp = c; }
+      xp = clamp(xp, xa + 0.5, xb - 0.5);
+      const h = (laneH - 10) * (0.2 + 0.8 * clamp(p.maxElevation, 0, 90) / 90);
+      const top = base - h;
+      const blocked = !!p.fullyBlocked;
+      const isSel = e.id === selId;
+      const isHover = TL.hover && TL.hover.id === e.id;
+      const live = nowMs >= p.riseTime.getTime() && nowMs <= p.exitTime.getTime();
+
+      ctx.beginPath();
+      ctx.moveTo(xa, base);
+      ctx.bezierCurveTo(xa + (xp - xa) * 0.55, base, xp - (xp - xa) * 0.35, top, xp, top);
+      ctx.bezierCurveTo(xp + (xb - xp) * 0.35, top, xb - (xb - xp) * 0.55, base, xb, base);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, top, 0, base);
+      if (blocked) {
+        g.addColorStop(0, 'rgba(248,113,113,0.85)');
+        g.addColorStop(1, 'rgba(248,113,113,0.12)');
+      } else {
+        g.addColorStop(0, elRGBA(p.maxElevation, 0.95));
+        g.addColorStop(1, elRGBA(p.maxElevation, 0.12));
+      }
+      ctx.save();
+      if (isSel || isHover || live) {
+        ctx.shadowColor = isSel ? 'rgba(255,255,255,0.9)' : elRGBA(p.maxElevation, 0.9);
+        ctx.shadowBlur = isSel ? 16 : 10;
+      }
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = isSel ? 2 : 1;
+      ctx.strokeStyle = isSel ? '#0f2942' : (blocked ? 'rgba(220,38,38,0.95)' : elRGBA(p.maxElevation, 1));
+      ctx.stroke();
+      ctx.restore();
+      // 峰顶亮点
+      ctx.fillStyle = isSel ? '#0f2942' : 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(xp, top, isSel ? 2.2 : 1.4, 0, TAU); ctx.fill();
+
+      const hit = { x: Math.min(xa, xp - 5) - 2, w: Math.max(xb - xa, 10) + 4, y: laneTop, h: laneH, entry: e, xp, top };
+      TL.hits.push(hit);
+      if (isSel) selHit = hit;
+    }
+  });
+
+  // 选中过境的导引线
+  if (selHit) {
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = 'rgba(15,41,66,0.3)';
+    ctx.beginPath(); ctx.moveTo(selHit.xp, axisH); ctx.lineTo(selHit.xp, H - 6); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 当前时刻
+  if (nowMs >= t0 && nowMs <= t1) {
+    const x = xOf(nowMs);
+    const g = ctx.createLinearGradient(0, axisH, 0, H);
+    g.addColorStop(0, 'rgba(2,132,199,0.9)');
+    g.addColorStop(1, 'rgba(20,184,166,0.2)');
+    ctx.save();
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x, axisH); ctx.lineTo(x, H - 4); ctx.stroke();
+    ctx.restore();
+    drawPill(ctx, '现在 ' + fmtHMS(new Date(nowMs)).slice(0, 5), x - 34, axisH / 2, '#0284c7', W, H);
+  }
+
+  // 悬停提示
+  if (TL.hover) {
+    const hit = TL.hits.find(h => h.entry.id === TL.hover.id);
+    if (hit) {
+      const e = hit.entry, p = e.pass;
+      const lines = [
+        { text: displayName(e.sat) + '  #' + e.sat.noradId, color: satColor(e.sat) },
+        { text: fmtHMS(p.riseTime) + ' → ' + fmtHMS(p.exitTime) + '  (' + durationStr(p.duration) + ')', color: '#0f2942' },
+        { text: '最大仰角 ' + p.maxElevation.toFixed(1) + '°', color: elRGBA(p.maxElevation, 1) },
+      ];
+      if (TL.multiStation) lines.push({ text: '站址 ' + e.station.name, color: '#0284c7' });
+      if (p.fullyBlocked) lines.push({ text: '全程处于遮挡区', color: '#dc2626' });
+      lines.push({ text: '点击查看轨迹复盘', color: '#64748b' });
+      drawTooltip(ctx, hit.xp, Math.max(axisH + 2, hit.y - 20), lines, W, H);
+    }
+  }
+}
+
+function tlHitAt(ev) {
+  const cv = document.getElementById('tlCanvas');
+  const rect = cv.getBoundingClientRect();
+  const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  let best = null, bestD = Infinity;
+  for (const h of TL.hits) {
+    if (y < h.y || y > h.y + h.h || x < h.x - 3 || x > h.x + h.w + 3) continue;
+    const d = Math.abs(x - h.xp);
+    if (d < bestD) { bestD = d; best = h; }
+  }
+  return best;
+}
+
+function initTimelineInteraction() {
+  const cv = document.getElementById('tlCanvas');
+  if (!cv) return;
+  cv.addEventListener('pointermove', ev => {
+    const h = tlHitAt(ev);
+    const id = h ? h.entry.id : null;
+    cv.classList.toggle('is-hit', !!h);
+    if ((TL.hover && TL.hover.id) !== id) {
+      TL.hover = h ? { id } : null;
+      drawTimeline();
+    }
+  });
+  cv.addEventListener('pointerleave', () => {
+    cv.classList.remove('is-hit');
+    if (TL.hover) { TL.hover = null; drawTimeline(); }
+  });
+  cv.addEventListener('click', ev => {
+    const h = tlHitAt(ev);
+    if (h) selectPass(h.entry.id, true);
+  });
+}
+
+// ==================== 3D 地球轨道与站星链路可视化 ====================
+const R_EARTH_KM = 6371.0;
+
+// 简化世界大陆轮廓（[经度, 纬度]，纯矢量离线渲染）
+const WORLD_POLYS = [
+  // 欧亚大陆
+  [[-9,37],[-9,43],[-2,43],[2,51],[8,54],[10,58],[5,61],[14,68],[28,71],[42,67],[60,70],[74,73],[105,77],[135,72],[168,66],[170,60],[158,51],[142,54],[140,42],[130,42],[128,35],[122,37],[122,31],[120,24],[114,22],[108,21],[109,12],[104,10],[100,13],[103,2],[98,8],[96,16],[89,22],[80,15],[77,8],[72,21],[67,25],[58,25],[56,22],[52,16],[44,13],[40,21],[35,28],[36,36],[27,37],[26,41],[20,39],[15,38],[12,44],[6,43],[0,39],[-5,36],[-9,37]],
+  // 非洲
+  [[-17,15],[-13,28],[-6,36],[10,37],[15,32],[25,32],[32,31],[39,21],[43,12],[51,12],[49,4],[41,-2],[40,-15],[35,-24],[28,-33],[18,-35],[14,-22],[12,-12],[9,-4],[9,4],[2,6],[-8,5],[-15,11],[-17,15]],
+  // 北美洲
+  [[-166,65],[-162,70],[-140,70],[-125,70],[-105,69],[-85,68],[-78,62],[-64,60],[-56,52],[-60,46],[-70,42],[-76,35],[-81,25],[-83,30],[-90,29],[-97,26],[-96,19],[-88,21],[-84,10],[-78,8],[-83,9],[-92,15],[-105,20],[-112,28],[-117,32],[-124,42],[-125,49],[-136,58],[-150,60],[-162,55],[-166,65]],
+  // 南美洲
+  [[-80,9],[-75,11],[-62,10],[-50,2],[-35,-6],[-38,-14],[-42,-23],[-49,-28],[-54,-34],[-62,-40],[-66,-48],[-68,-55],[-74,-52],[-73,-40],[-71,-30],[-71,-18],[-81,-5],[-79,2],[-80,9]],
+  // 澳大利亚
+  [[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[146,-19],[153,-27],[150,-37],[141,-38],[135,-34],[129,-32],[122,-34],[115,-34],[113,-26],[114,-22]],
+  // 格陵兰
+  [[-44,60],[-52,66],[-55,74],[-40,82],[-20,81],[-18,72],[-32,66],[-44,60]],
+  // 日本
+  [[130,31],[135,34],[140,36],[141,41],[145,44],[141,45],[139,39],[136,37],[131,34],[130,31]],
+  // 英国
+  [[-5,50],[1,51],[1,54],[-2,58],[-6,57],[-5,53],[-5,50]],
+  // 马达加斯加
+  [[44,-25],[47,-25],[50,-15],[49,-12],[45,-17],[44,-25]],
+  // 婆罗洲 & 印尼群岛
+  [[109,2],[117,5],[118,0],[115,-3],[110,-3],[109,2]],
+  [[95,5],[101,1],[106,-6],[114,-8],[105,-7],[99,0],[95,5]],
+  // 新西兰
+  [[167,-46],[172,-42],[178,-37],[174,-35],[172,-41],[167,-46]],
+  // 台湾
+  [[120.2,22.5],[121.5,25.2],[121.9,24.8],[121.2,22.0],[120.2,22.5]],
+  // 南极洲
+  [[-180,-72],[-130,-74],[-80,-73],[-60,-64],[-45,-72],[0,-70],[60,-68],[120,-67],[165,-72],[180,-72],[180,-89],[-180,-89],[-180,-72]],
+];
+
+const GLOBE = {
+  w: 760, h: 390,
+  rotLon: 116.4, rotLat: 35.0,
+  targetLon: 116.4, targetLat: 35.0,
+  zoom: 2.2, targetZoom: 2.2,
+  altScale: 2.2,               // 轨道高度夸张倍数（2.2× 直观 / 1× 真实比例）
+  followSat: false,
+  dragging: false, lastX: 0, lastY: 0,
+  orbitPts: [],                // 完整一圈轨道采样点（~95 min）
+  passPts: [],                 // 本次过境弧段采样点（含 lat/lon/alt/el/az/speed）
+  periodMin: 93,
+  stars: [],
+  raf: null,
+};
+
+// 生成地球画布背景星点
+(function seedGlobeStars() {
+  const rnd = mulberry32(20261212);
+  for (let i = 0; i < 110; i++) {
+    GLOBE.stars.push({ x: rnd(), y: rnd(), r: 0.5 + rnd() * 1.1, a: 0.18 + rnd() * 0.55 });
+  }
+})();
+
+// 计算任意时刻的完整轨道状态（仰角、方位、斜距、星下点、高度 km、速度 km/s）
+function satStateAt(tMs) {
+  const sel = visState.selected;
+  if (!sel) return null;
+  const date = new Date(tMs);
+  if (visState.satrec) {
+    const pv = satellite.propagate(visState.satrec, date);
+    if (pv && pv.position) {
+      const gmst = satellite.gstime(date);
+      const gd = satellite.eciToGeodetic(pv.position, gmst);
+      const lat = gd.latitude * RAD;
+      let lon = gd.longitude * RAD;
+      if (lon > 180) lon -= 360;
+      if (lon < -180) lon += 360;
+      const alt = gd.height;
+      const speed = pv.velocity
+        ? Math.hypot(pv.velocity.x, pv.velocity.y, pv.velocity.z)
+        : Math.sqrt(398600.4418 / (R_EARTH_KM + Math.max(100, alt)));
+      let el = 0, az = 0, range = null;
+      if (visState.observerGd) {
+        const ecf = satellite.eciToEcf(pv.position, gmst);
+        const look = satellite.ecfToLookAngles(visState.observerGd, ecf);
+        el = look.elevation * RAD;
+        az = look.azimuth * RAD;
+        range = look.rangeSat;
+      }
+      return { t: tMs, lat, lon, alt, speed, el, az, range };
+    }
+  }
+  return null;
+}
+
+function layoutGlobe() {
+  const stage = document.getElementById('globeStage');
+  if (!stage) return;
+  const w = Math.max(300, stage.clientWidth || 760);
+  GLOBE.w = Math.round(w);
+  GLOBE.h = Math.round(clamp(w * 0.44, 310, 420));
+}
+
+function buildGlobeOrbit() {
+  GLOBE.orbitPts = [];
+  GLOBE.passPts = [];
+  const sel = visState.selected;
+  if (!sel || !visState.satrec) return;
+
+  const p = sel.pass;
+  const t0 = p.riseTime.getTime();
+  const t1 = p.exitTime.getTime();
+  const tPeak = p.maxElevationTime.getTime();
+
+  // 轨道周期（分钟）：satrec.no 单位 rad/min
+  const no = visState.satrec.no || (TAU / 93);
+  const periodMin = clamp(TAU / no, 80, 1500);
+  GLOBE.periodMin = periodMin;
+  const periodMs = periodMin * 60e3;
+
+  // 采样完整一圈轨道（以过境峰值时刻为中心）
+  const nOrbit = 160;
+  for (let i = 0; i <= nOrbit; i++) {
+    const tt = tPeak - periodMs * 0.5 + periodMs * (i / nOrbit);
+    const st = satStateAt(tt);
+    if (st) GLOBE.orbitPts.push(st);
+  }
+
+  // 采样本次过境弧段
+  const nPass = 72;
+  const span = Math.max(1000, t1 - t0);
+  for (let i = 0; i <= nPass; i++) {
+    const tt = t0 + span * (i / nPass);
+    const st = satStateAt(tt);
+    if (st) GLOBE.passPts.push(st);
+  }
+
+  const meta = document.getElementById('globeOrbitMeta');
+  const peakSt = satStateAt(tPeak);
+  if (meta && peakSt) {
+    meta.textContent = `高度 ~${Math.round(peakSt.alt)} km · 周期 ${periodMin.toFixed(1)} min`;
+  }
+}
+
+function focusGlobeOnPass(immediate) {
+  const sel = visState.selected;
+  if (!sel) return;
+  const st = sel.station;
+  const peakSt = satStateAt(sel.pass.maxElevationTime.getTime());
+  // 斜视角对准站址与过境峰值中点（偏西南 ~24°），让轨道高度弧线与站星立体链路清晰浮出地表
+  const lat = peakSt ? (st.lat * 0.55 + peakSt.lat * 0.45) : st.lat;
+  let dLon = peakSt ? (((peakSt.lon - st.lon + 540) % 360) - 180) : 0;
+  const lon = ((st.lon + dLon * 0.45 + 540) % 360) - 180;
+  const latTilt = lat >= 0 ? -24 : 24;
+  GLOBE.targetLat = clamp(lat + latTilt, -72, 72);
+  GLOBE.targetLon = ((lon - 20 + 540) % 360) - 180;
+  // 根据高度自动挑选合适缩放倍数
+  const alt = peakSt ? peakSt.alt : 550;
+  GLOBE.targetZoom = alt > 2500 ? 1.15 : alt > 1200 ? 1.55 : 2.05;
+  if (immediate) {
+    GLOBE.rotLat = GLOBE.targetLat;
+    GLOBE.rotLon = GLOBE.targetLon;
+    GLOBE.zoom = GLOBE.targetZoom;
+  }
+  syncGlobeButtons();
+  requestGlobeAnim();
+}
+
+function syncGlobeButtons() {
+  const zv = document.getElementById('globeZoomVal');
+  if (zv) zv.textContent = GLOBE.targetZoom.toFixed(1) + '×';
+  const fBtn = document.getElementById('btnGlobeFollow');
+  if (fBtn) fBtn.classList.toggle('active', GLOBE.followSat);
+  const aBtn = document.getElementById('btnGlobeAltScale');
+  if (aBtn) {
+    aBtn.classList.toggle('active', GLOBE.altScale > 1.01);
+    aBtn.textContent = GLOBE.altScale > 1.01 ? `高度 ${GLOBE.altScale.toFixed(1)}×` : '高度 1×真实';
+  }
+}
+
+function requestGlobeAnim() {
+  if (GLOBE.raf != null) return;
+  GLOBE.raf = requestAnimationFrame(globeAnimStep);
+}
+
+function globeAnimStep() {
+  GLOBE.raf = null;
+  const dLon = ((GLOBE.targetLon - GLOBE.rotLon + 540) % 360) - 180;
+  const dLat = GLOBE.targetLat - GLOBE.rotLat;
+  const dZoom = GLOBE.targetZoom - GLOBE.zoom;
+  const k = visMotionOn() ? 0.18 : 1;
+  GLOBE.rotLon = ((GLOBE.rotLon + dLon * k + 540) % 360) - 180;
+  GLOBE.rotLat = clamp(GLOBE.rotLat + dLat * k, -85, 85);
+  GLOBE.zoom = clamp(GLOBE.zoom + dZoom * k, 0.85, 6.0);
+  drawGlobe();
+  if (Math.abs(dLon) > 0.08 || Math.abs(dLat) > 0.08 || Math.abs(dZoom) > 0.006) {
+    GLOBE.raf = requestAnimationFrame(globeAnimStep);
+  } else {
+    GLOBE.rotLon = GLOBE.targetLon;
+    GLOBE.rotLat = GLOBE.targetLat;
+    GLOBE.zoom = GLOBE.targetZoom;
+  }
+}
+
+// 3D 球面坐标投影到相机空间
+function globeProject(latDeg, lonDeg, r, cx, cy, R) {
+  const phi = latDeg * DEG;
+  const dLam = (lonDeg - GLOBE.rotLon) * DEG;
+  const cosPhi = Math.cos(phi);
+  const x1 = r * cosPhi * Math.sin(dLam);
+  const y1 = r * Math.sin(phi);
+  const z1 = r * cosPhi * Math.cos(dLam);
+  const c = Math.cos(GLOBE.rotLat * DEG), s = Math.sin(GLOBE.rotLat * DEG);
+  const xc = x1;
+  const yc = y1 * c - z1 * s;
+  const zc = y1 * s + z1 * c;
+  const hidden = zc < 0 && (xc * xc + yc * yc) < 0.998;
+  return { x: cx + xc * R, y: cy - yc * R, xc, yc, zc, hidden };
+}
+
+function visualAltR(altKm) {
+  // 高轨自动收窄夸张比例，避免飞出画面
+  const effScale = altKm > 3000 ? 1 : GLOBE.altScale;
+  return 1 + clamp(altKm / R_EARTH_KM * effScale, 0.02, 2.2);
+}
+
+// 太阳直射点（用于实时晨昏线）
+function subsolarPoint(tMs) {
+  const d = new Date(tMs);
+  const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+  const doy = (tMs - start) / 86400e3;
+  const decl = 23.44 * Math.sin(TAU / 365 * (doy - 81));
+  const utcH = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+  let lon = (12 - utcH) * 15;
+  if (lon > 180) lon -= 360;
+  if (lon < -180) lon += 360;
+  return { lat: decl, lon };
+}
+
+function fmtLatLon(lat, lon) {
+  return `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+}
+
+function updateGlobeHud(st, sel, blocked) {
+  if (!st || !sel) {
+    tmSet('glAlt', 'html', '—');
+    tmSet('glSpeed', 'html', '—');
+    tmSet('glSsp', 'html', '—');
+    tmSet('glLink', 'html', '—');
+    return;
+  }
+  tmSet('glAlt', 'html', st.alt.toFixed(1) + '<small>km</small>');
+  tmSet('glAltSub', 'text', `地心距 ${Math.round(R_EARTH_KM + st.alt).toLocaleString('en-US')} km · 周期 ${GLOBE.periodMin.toFixed(1)} min`);
+  tmSet('glSpeed', 'html', st.speed.toFixed(3) + '<small>km/s</small>');
+  tmSet('glSpeedSub', 'text', `${Math.round(st.speed * 3600).toLocaleString('en-US')} km/h · 约 ${(st.speed / 0.3403).toFixed(1)} 马赫`);
+  tmSet('glSsp', 'html', fmtLatLon(st.lat, st.lon));
+  tmSet('glSspSub', 'text', `站址 ${sel.station.name} (${sel.station.lat.toFixed(2)}°, ${sel.station.lon.toFixed(2)}°)`);
+  const rangeStr = st.range != null ? `${Math.round(st.range).toLocaleString('en-US')} km` : '—';
+  if (blocked) {
+    tmSet('glLink', 'html', '<span style="color:#dc2626">遮挡区</span><small>' + rangeStr + '</small>');
+    tmSet('glLinkSub', 'text', `仰角 ${st.el.toFixed(1)}° 低于地面遮蔽角`);
+  } else {
+    tmSet('glLink', 'html', '<span style="color:#059669">可视链路</span><small>' + rangeStr + '</small>');
+    tmSet('glLinkSub', 'text', `仰角 ${st.el.toFixed(1)}° · 方位 ${((st.az % 360) + 360) % 360 | 0}°`);
+  }
+}
+
+function drawGlobe() {
+  const canvas = document.getElementById('globeCanvas');
+  const stage = document.getElementById('globeStage');
+  const sel = visState.selected;
+  if (!canvas || !stage || stage.offsetParent === null) return;
+
+  const cssW = GLOBE.w, cssH = GLOBE.h;
+  const ctx = setupCanvas(canvas, cssW, cssH);
+  const now = performance.now();
+  const motion = visMotionOn();
+  const cx = cssW * 0.5, cy = cssH * 0.52;
+  const baseR = Math.min(cssW * 0.36, cssH * 0.42);
+  const R = baseR * GLOBE.zoom;
+
+  // 清新晴空背景
+  const bgRad = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(cssW, cssH) * 0.78);
+  bgRad.addColorStop(0, '#f4fbff');
+  bgRad.addColorStop(0.55, '#e2f2fe');
+  bgRad.addColorStop(1, '#cde6f9');
+  ctx.fillStyle = bgRad;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  // 柔和天空光点
+  for (const s of GLOBE.stars) {
+    ctx.fillStyle = `rgba(255,255,255,${(s.a * 0.85).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(s.x * cssW, s.y * cssH, s.r * 1.1, 0, TAU);
+    ctx.fill();
+  }
+
+  // 决定当前显示的过境时刻（悬停 > 播放/拖动 > 空闲预览光点或峰值）
+  let tShow = null, activeMode = false;
+  if (sel) {
+    const p = sel.pass;
+    const t0 = p.riseTime.getTime(), span = (p.exitTime.getTime() - t0) || 1;
+    const hovering = visState.hoverProg != null && !visState.dragging;
+    if (hovering) {
+      tShow = t0 + span * visState.hoverProg;
+      activeMode = true;
+    } else if (visState.progress != null) {
+      tShow = t0 + span * visState.rp;
+      activeMode = true;
+    } else {
+      tShow = p.maxElevationTime.getTime();
+    }
+  }
+
+  const curSt = tShow != null ? satStateAt(tShow) : null;
+  if (GLOBE.followSat && curSt && !GLOBE.dragging) {
+    const dLon = ((curSt.lon - GLOBE.rotLon + 540) % 360) - 180;
+    GLOBE.rotLon = ((GLOBE.rotLon + dLon * 0.14 + 540) % 360) - 180;
+    GLOBE.rotLat = clamp(GLOBE.rotLat + (curSt.lat - GLOBE.rotLat) * 0.14, -82, 82);
+    GLOBE.targetLon = GLOBE.rotLon;
+    GLOBE.targetLat = GLOBE.rotLat;
+  }
+
+  // 辅助：绘制 3D 轨道折线（仅绘制背面或正面）
+  const drawOrbitSegments = (pts, wantHidden, strokeFn, width, dash) => {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = width;
+    if (dash) ctx.setLineDash(dash);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const pa = globeProject(a.lat, a.lon, visualAltR(a.alt), cx, cy, R);
+      const pb = globeProject(b.lat, b.lon, visualAltR(b.alt), cx, cy, R);
+      const hid = pa.hidden && pb.hidden;
+      if (hid !== wantHidden) continue;
+      ctx.strokeStyle = strokeFn(a, b, i);
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pb.x, pb.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // ===== 1. 地球背面轨道（被球体遮挡的远端弧段） =====
+  if (GLOBE.orbitPts.length >= 2) {
+    drawOrbitSegments(GLOBE.orbitPts, true, () => 'rgba(14,116,144,0.2)', 1.2, [3, 5]);
+  }
+
+  // ===== 2. 地球大气外层辉光 =====
+  const atmo = ctx.createRadialGradient(cx, cy, R * 0.94, cx, cy, R * 1.15);
+  atmo.addColorStop(0, 'rgba(56,189,248,0)');
+  atmo.addColorStop(0.32, 'rgba(14,165,233,0.24)');
+  atmo.addColorStop(0.68, 'rgba(125,211,252,0.1)');
+  atmo.addColorStop(1, 'rgba(125,211,252,0)');
+  ctx.fillStyle = atmo;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 1.15, 0, TAU);
+  ctx.fill();
+
+  // ===== 3. 地球球体内部（裁剪到球面圆内） =====
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.clip();
+
+  // 清新蔚蓝海洋渐变
+  const sun = subsolarPoint(tShow || Date.now());
+  const sunP = globeProject(sun.lat, sun.lon, 1, cx, cy, R);
+  const lx = cx + sunP.xc * R * 0.55;
+  const ly = cy - sunP.yc * R * 0.55;
+  const ocean = ctx.createRadialGradient(lx, ly, R * 0.06, cx, cy, R * 1.18);
+  ocean.addColorStop(0, '#7dd3fc');
+  ocean.addColorStop(0.42, '#38bdf8');
+  ocean.addColorStop(0.82, '#0284c7');
+  ocean.addColorStop(1, '#075985');
+  ctx.fillStyle = ocean;
+  ctx.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
+
+  // 经纬网格（30° 间隔）
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  for (let lat = -60; lat <= 60; lat += 30) {
+    ctx.beginPath();
+    let pen = false;
+    for (let lon = -180; lon <= 180; lon += 6) {
+      const q = globeProject(lat, lon, 1, cx, cy, R);
+      if (q.zc >= 0) {
+        if (!pen) { ctx.moveTo(q.x, q.y); pen = true; } else ctx.lineTo(q.x, q.y);
+      } else pen = false;
+    }
+    ctx.stroke();
+  }
+  for (let lon = -180; lon < 180; lon += 30) {
+    ctx.beginPath();
+    let pen = false;
+    for (let lat = -84; lat <= 84; lat += 6) {
+      const q = globeProject(lat, lon, 1, cx, cy, R);
+      if (q.zc >= 0) {
+        if (!pen) { ctx.moveTo(q.x, q.y); pen = true; } else ctx.lineTo(q.x, q.y);
+      } else pen = false;
+    }
+    ctx.stroke();
+  }
+  // 赤道略微加亮
+  ctx.strokeStyle = 'rgba(255,255,255,0.36)';
+  ctx.beginPath();
+  let eqPen = false;
+  for (let lon = -180; lon <= 180; lon += 5) {
+    const q = globeProject(0, lon, 1, cx, cy, R);
+    if (q.zc >= 0) { if (!eqPen) { ctx.moveTo(q.x, q.y); eqPen = true; } else ctx.lineTo(q.x, q.y); }
+    else eqPen = false;
+  }
+  ctx.stroke();
+
+  // 世界大陆矢量轮廓（清新翠绿陆地 + 柔和海岸线）
+  ctx.fillStyle = 'rgba(134,239,172,0.72)';
+  ctx.strokeStyle = 'rgba(15,118,110,0.45)';
+  ctx.lineWidth = 1;
+  for (const poly of WORLD_POLYS) {
+    // 跳过整块在背面的大陆
+    let anyFront = false;
+    const pts = [];
+    for (let i = 0; i < poly.length; i++) {
+      const q = globeProject(poly[i][1], poly[i][0], 1, cx, cy, R);
+      if (q.zc >= -0.05) anyFront = true;
+      pts.push(q);
+    }
+    if (!anyFront) continue;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < pts.length; i++) {
+      let px = pts[i].x, py = pts[i].y;
+      if (pts[i].zc < 0) {
+        // 背面点贴到边缘轮廓上，保持多边形闭合不穿模
+        const d = Math.hypot(pts[i].xc, pts[i].yc) || 1;
+        px = cx + (pts[i].xc / d) * R;
+        py = cy - (pts[i].yc / d) * R;
+      }
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 晨昏线夜面柔和阴影
+  const nx = cx - sunP.xc * R * 0.95;
+  const ny = cy + sunP.yc * R * 0.95;
+  const night = ctx.createRadialGradient(nx, ny, R * 0.12, nx, ny, R * 1.42);
+  night.addColorStop(0, 'rgba(12,42,78,0.34)');
+  night.addColorStop(0.58, 'rgba(14,52,92,0.12)');
+  night.addColorStop(1, 'rgba(14,52,92,0)');
+  ctx.fillStyle = night;
+  ctx.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
+
+  // 观测站可视覆盖圈（按当前卫星高度与起跟仰角计算）
+  if (sel) {
+    const st = sel.station;
+    const altRef = curSt ? curSt.alt : 550;
+    const minElRad = (sel.pass.minEl || 0) * DEG;
+    const cosArg = clamp(R_EARTH_KM / (R_EARTH_KM + Math.max(80, altRef)) * Math.cos(minElRad), -1, 1);
+    const alpha = Math.max(0.01, Math.acos(cosArg) - minElRad);
+    const lat1 = st.lat * DEG, lon1 = st.lon * DEG;
+    const sinL1 = Math.sin(lat1), cosL1 = Math.cos(lat1);
+    const sinA = Math.sin(alpha), cosA = Math.cos(alpha);
+
+    const ringPts = [];
+    for (let k = 0; k <= 72; k++) {
+      const th = k * 5 * DEG;
+      const lat2 = Math.asin(clamp(sinL1 * cosA + cosL1 * sinA * Math.cos(th), -1, 1));
+      const lon2 = lon1 + Math.atan2(Math.sin(th) * sinA * cosL1, cosA - sinL1 * Math.sin(lat2));
+      ringPts.push(globeProject(lat2 * RAD, lon2 * RAD, 1, cx, cy, R));
+    }
+    // 填充可视圈
+    ctx.beginPath();
+    let started = false;
+    for (const q of ringPts) {
+      let px = q.x, py = q.y;
+      if (q.zc < 0) {
+        const d = Math.hypot(q.xc, q.yc) || 1;
+        px = cx + (q.xc / d) * R;
+        py = cy - (q.yc / d) * R;
+      }
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fill();
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    let pen = false;
+    for (const q of ringPts) {
+      if (q.zc >= 0) { if (!pen) { ctx.moveTo(q.x, q.y); pen = true; } else ctx.lineTo(q.x, q.y); }
+      else pen = false;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 星下点地面轨迹（贴在地球表面）
+  if (GLOBE.passPts.length >= 2) {
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = 'rgba(148,215,255,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    let pen = false;
+    for (const pt of GLOBE.passPts) {
+      const q = globeProject(pt.lat, pt.lon, 1, cx, cy, R);
+      if (q.zc >= 0) { if (!pen) { ctx.moveTo(q.x, q.y); pen = true; } else ctx.lineTo(q.x, q.y); }
+      else pen = false;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 球体边缘暗角 + 蓝色大气临边高光
+  const limb = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
+  limb.addColorStop(0, 'rgba(0,0,0,0)');
+  limb.addColorStop(0.84, 'rgba(4,14,30,0.28)');
+  limb.addColorStop(0.96, 'rgba(80,195,255,0.28)');
+  limb.addColorStop(1, 'rgba(130,225,255,0.55)');
+  ctx.fillStyle = limb;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.fill();
+
+  ctx.restore(); // 结束地球球体裁剪
+
+  // 地球边界外框细线
+  ctx.strokeStyle = 'rgba(115,205,255,0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.stroke();
+
+  if (!sel) {
+    updateGlobeHud(null, null, false);
+    return;
+  }
+
+  // ===== 4. 地球正面轨道 + 过境高亮弧段 =====
+  if (GLOBE.orbitPts.length >= 2) {
+    drawOrbitSegments(GLOBE.orbitPts, false, () => 'rgba(15,41,66,0.26)', 1.3, [4, 4]);
+  }
+
+  const mask = visState.mask;
+  if (GLOBE.passPts.length >= 2) {
+    // 过境弧段发光底
+    ctx.save();
+    ctx.shadowColor = 'rgba(80,200,255,0.65)';
+    ctx.shadowBlur = 12;
+    drawOrbitSegments(GLOBE.passPts, false, () => 'rgba(130,210,255,0.32)', 5.5);
+    ctx.restore();
+
+    // 过境弧段按仰角渐变着色（遮挡段标红）
+    drawOrbitSegments(GLOBE.passPts, false, (a, b) => {
+      const blk = isBlockedLook(a.el, a.az, mask) || isBlockedLook(b.el, b.az, mask);
+      return blk ? 'rgba(248,113,113,0.95)' : elRGBA((a.el + b.el) / 2, 0.98);
+    }, 2.8);
+
+    // 入境 / 出境 / 最高点 3D 标记
+    const rise3 = GLOBE.passPts[0];
+    const exit3 = GLOBE.passPts[GLOBE.passPts.length - 1];
+    const pr = globeProject(rise3.lat, rise3.lon, visualAltR(rise3.alt), cx, cy, R);
+    const pe = globeProject(exit3.lat, exit3.lon, visualAltR(exit3.alt), cx, cy, R);
+    if (!pr.hidden) drawGlowDot(ctx, pr.x, pr.y, 4, '#4ade80', 10);
+    if (!pe.hidden) drawGlowDot(ctx, pe.x, pe.y, 4, '#f87171', 10);
+  }
+
+  // ===== 5. 地面观测站标记 =====
+  const st = sel.station;
+  const stP = globeProject(st.lat, st.lon, 1, cx, cy, R);
+  if (stP.zc >= 0) {
+    const pulse = motion ? (now % 2000) / 2000 : 0.35;
+    ctx.strokeStyle = `rgba(100,210,255,${(0.75 * (1 - pulse)).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(stP.x, stP.y, 4 + pulse * 14, 0, TAU);
+    ctx.stroke();
+    drawGlowDot(ctx, stP.x, stP.y, 4.4, '#0284c7', 10);
+    drawPill(ctx, st.name, stP.x + 9, stP.y + 12, '#0369a1', cssW, cssH);
+  }
+
+  // ===== 6. 卫星实时位置、高度垂线、站星可视链路 =====
+  // 空闲时若开启动效，让卫星在过境弧段上柔和巡航；否则停在峰值或当前拖动/播放点
+  let dispSt = curSt;
+  let dispT = tShow;
+  if (!activeMode && motion && sel) {
+    const p = sel.pass;
+    const t0 = p.riseTime.getTime(), span = (p.exitTime.getTime() - t0) || 1;
+    dispT = t0 + span * ghostProgress(now);
+    dispSt = satStateAt(dispT) || curSt;
+  }
+
+  const blocked = curSt ? isBlockedLook(curSt.el, curSt.az, mask) : false;
+  updateGlobeHud(curSt, sel, blocked);
+
+  if (dispSt) {
+    const dispBlocked = isBlockedLook(dispSt.el, dispSt.az, mask);
+    const satR = visualAltR(dispSt.alt);
+    const satP = globeProject(dispSt.lat, dispSt.lon, satR, cx, cy, R);
+    const sspP = globeProject(dispSt.lat, dispSt.lon, 1, cx, cy, R);
+
+    // 高度垂线（星下点 ↔ 卫星，直观展示轨道高度）
+    if (!satP.hidden && sspP.zc >= 0) {
+      const ng = ctx.createLinearGradient(sspP.x, sspP.y, satP.x, satP.y);
+      ng.addColorStop(0, 'rgba(191,90,242,0.28)');
+      ng.addColorStop(1, 'rgba(191,90,242,0.92)');
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = ng;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sspP.x, sspP.y);
+      ctx.lineTo(satP.x, satP.y);
+      ctx.stroke();
+      ctx.restore();
+      drawGlowDot(ctx, sspP.x, sspP.y, 2.8, '#c084fc', 8);
+
+      // 高度中点标注
+      if (Math.hypot(satP.x - sspP.x, satP.y - sspP.y) > 22) {
+        const mx = (sspP.x + satP.x) * 0.5;
+        const my = (sspP.y + satP.y) * 0.5;
+        drawPill(ctx, `H ${Math.round(dispSt.alt)}km`, mx + 6, my, '#7c3aed', cssW, cssH);
+      }
+    }
+
+    // 站星 3D 过境链路（观测站 ↔ 卫星）
+    if (!satP.hidden && stP.zc >= 0) {
+      const linkColor = dispBlocked ? 'rgba(248,113,113,0.92)' : 'rgba(74,222,128,0.92)';
+      const linkGlow = dispBlocked ? 'rgba(248,113,113,0.7)' : 'rgba(56,189,248,0.85)';
+      ctx.save();
+      ctx.strokeStyle = linkColor;
+      ctx.shadowColor = linkGlow;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = motion ? -now / 32 : 0;
+      ctx.beginPath();
+      ctx.moveTo(stP.x, stP.y);
+      ctx.lineTo(satP.x, satP.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // 沿站星链路双向流动的信号光点
+      if (motion && !dispBlocked) {
+        const f = (now % 1300) / 1300;
+        const px = stP.x + (satP.x - stP.x) * f;
+        const py = stP.y + (satP.y - stP.y) * f;
+        drawGlowDot(ctx, px, py, 2.6, '#7ef0a0', 10);
+      }
+    }
+
+    // 卫星本体图标与速度方向
+    if (!satP.hidden) {
+      const nextSt = satStateAt(dispT + 8000);
+      let ang = 0;
+      if (nextSt) {
+        const np = globeProject(nextSt.lat, nextSt.lon, visualAltR(nextSt.alt), cx, cy, R);
+        ang = Math.atan2(np.y - satP.y, np.x - satP.x);
+      }
+      const pulse = motion ? (now % 1500) / 1500 : 0.35;
+      ctx.strokeStyle = elRGBA(dispSt.el, (0.65 * (1 - pulse)).toFixed(3));
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(satP.x, satP.y, 7 + pulse * 13, 0, TAU);
+      ctx.stroke();
+
+      drawSatIcon(ctx, satP.x, satP.y, ang, dispBlocked ? '#dc2626' : elRGBA(dispSt.el, 1));
+      const tag = `${displayName(sel.sat)} · ${dispSt.speed.toFixed(2)} km/s`;
+      drawPill(ctx, tag, satP.x + 12, satP.y - 16, dispBlocked ? '#dc2626' : '#0f2942', cssW, cssH);
+    }
+  }
+}
+
+function initGlobeInteraction() {
+  const cv = document.getElementById('globeCanvas');
+  if (!cv) return;
+
+  cv.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    GLOBE.dragging = true;
+    GLOBE.followSat = false;
+    syncGlobeButtons();
+    GLOBE.lastX = ev.clientX;
+    GLOBE.lastY = ev.clientY;
+    cv.classList.add('dragging');
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+
+  cv.addEventListener('pointermove', ev => {
+    if (!GLOBE.dragging) return;
+    const dx = ev.clientX - GLOBE.lastX;
+    const dy = ev.clientY - GLOBE.lastY;
+    GLOBE.lastX = ev.clientX;
+    GLOBE.lastY = ev.clientY;
+    const sens = 0.35 / Math.max(0.8, GLOBE.zoom * 0.75);
+    GLOBE.rotLon = ((GLOBE.rotLon - dx * sens + 540) % 360) - 180;
+    GLOBE.rotLat = clamp(GLOBE.rotLat + dy * sens, -85, 85);
+    GLOBE.targetLon = GLOBE.rotLon;
+    GLOBE.targetLat = GLOBE.rotLat;
+    drawGlobe();
+  });
+
+  const endDrag = ev => {
+    if (!GLOBE.dragging) return;
+    GLOBE.dragging = false;
+    cv.classList.remove('dragging');
+    try { cv.releasePointerCapture(ev.pointerId); } catch (e) {}
+  };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  // 滚轮缩放
+  cv.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const factor = ev.deltaY < 0 ? 1.16 : 1 / 1.16;
+    GLOBE.targetZoom = clamp(GLOBE.targetZoom * factor, 0.85, 6.0);
+    syncGlobeButtons();
+    requestGlobeAnim();
+  }, { passive: false });
+
+  // 双击聚焦过境
+  cv.addEventListener('dblclick', () => {
+    GLOBE.followSat = false;
+    focusGlobeOnPass(false);
+  });
+
+  // 工具栏按钮
+  const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  bind('btnGlobeZoomIn', () => {
+    GLOBE.targetZoom = clamp(GLOBE.targetZoom * 1.28, 0.85, 6.0);
+    syncGlobeButtons();
+    requestGlobeAnim();
+  });
+  bind('btnGlobeZoomOut', () => {
+    GLOBE.targetZoom = clamp(GLOBE.targetZoom / 1.28, 0.85, 6.0);
+    syncGlobeButtons();
+    requestGlobeAnim();
+  });
+  bind('btnGlobeFocus', () => {
+    GLOBE.followSat = false;
+    focusGlobeOnPass(false);
+  });
+  bind('btnGlobeFollow', () => {
+    GLOBE.followSat = !GLOBE.followSat;
+    syncGlobeButtons();
+    drawGlobe();
+  });
+  bind('btnGlobeAltScale', () => {
+    GLOBE.altScale = GLOBE.altScale > 1.01 ? 1.0 : 2.2;
+    syncGlobeButtons();
+    drawGlobe();
+  });
+  bind('btnGlobeReset', () => {
+    GLOBE.followSat = false;
+    GLOBE.targetZoom = 1.05;
+    if (visState.selected) {
+      GLOBE.targetLon = visState.selected.station.lon;
+      GLOBE.targetLat = clamp(visState.selected.station.lat * 0.6, -45, 45);
+    }
+    syncGlobeButtons();
+    requestGlobeAnim();
+  });
+}
+
+function initVisUpgrade() {
+  initTimelineInteraction();
+  initGlobeInteraction();
+  document.querySelectorAll('.vis-speed button').forEach(b =>
+    b.addEventListener('click', () => setVisSpeed(parseFloat(b.dataset.speed))));
+  window.addEventListener('resize', () => { if (lastData) drawTimeline(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { ensureVisAmbient(); if (lastData) drawTimeline(); } });
+  // 控制中心切换「界面动效」/ 视图切换后重新评估是否需要空闲动效
+  if (window.MutationObserver) {
+    new MutationObserver(() => {
+      ensureVisAmbient();
+      if (visState.selected && visState.raf == null) { drawSky(); drawElev(); drawGlobe(); }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const ov = document.getElementById('orbitView');
+    if (ov) new MutationObserver(() => {
+      ensureVisAmbient();
+      if (lastData) { drawTimeline(); layoutGlobe(); drawGlobe(); }
+    }).observe(ov, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+  }
+  if (window.IntersectionObserver) {
+    const panel = document.getElementById('visPanel');
+    if (panel) new IntersectionObserver(entries => {
+      visAmb.visible = entries.some(en => en.isIntersecting);
+      ensureVisAmbient();
+    }).observe(panel);
   }
 }
 
@@ -8446,22 +11677,25 @@ function selectPass(id, scrollTo) {
     height: entry.station.alt / 1000,
   };
   visState.mask = (entry.pass.mask && entry.pass.mask.length) ? entry.pass.mask : [];
+  tmCache.azUnwrap = null;
   document.getElementById('visTime').textContent = '';
-  document.getElementById('btnPlay').textContent = '播放过境过程';
+  const playBtn = document.getElementById('btnPlay');
+  playBtn.textContent = '播放过境过程';
+  playBtn.classList.remove('is-playing');
 
   const p = entry.pass;
   document.getElementById('visTitle').innerHTML =
-    `<strong style="color:#9ed4f7">[${escapeHtml(entry.station.name)}]</strong> ` +
+    `<strong style="color:#0284c7">[${escapeHtml(entry.station.name)}]</strong> ` +
     `<strong style="color:${satColor(entry.sat)}">${escapeHtml(displayName(entry.sat))}</strong> ` +
-    `<span style="color:#7d9cba;font-size:0.75rem;">#${escapeHtml(entry.sat.noradId)}</span>` +
+    `<span style="color:#64748b;font-size:0.75rem;">#${escapeHtml(entry.sat.noradId)}</span>` +
     ` &nbsp;·&nbsp; ${formatBJ(p.riseTime)} ~ ${formatBJ(p.exitTime)}` +
     ` &nbsp;·&nbsp; 持续 ${durationStr(p.duration)}` +
     ` &nbsp;·&nbsp; 最大仰角 <strong style="color:${elColor(p.maxElevation)}">${p.maxElevation.toFixed(1)}°</strong>` +
     ((p.mask && p.mask.length)
       ? (p.fullyBlocked
-          ? ` &nbsp;·&nbsp; <strong style="color:#f87171">全程处于遮挡区</strong>`
-          : ` &nbsp;·&nbsp; 可接收 <strong style="color:#9ef5d1">${durationStr(p.clearMs != null ? p.clearMs : p.duration)}</strong>` +
-            (p.blockedMs > 0 ? ` <span style="color:#f87171">（遮挡 ${durationStr(p.blockedMs)}）</span>` : ''))
+          ? ` &nbsp;·&nbsp; <strong style="color:#dc2626">全程处于遮挡区</strong>`
+          : ` &nbsp;·&nbsp; 可接收 <strong style="color:#059669">${durationStr(p.clearMs != null ? p.clearMs : p.duration)}</strong>` +
+            (p.blockedMs > 0 ? ` <span style="color:#dc2626">（遮挡 ${durationStr(p.blockedMs)}）</span>` : ''))
       : '');
   document.getElementById('visSub').innerHTML =
     `站址 ${escapeHtml(entry.station.name)} (${entry.station.lat.toFixed(4)}°, ${entry.station.lon.toFixed(4)}°) · 入境方位 ${p.riseAzimuth.toFixed(1)}° → 最高点方位 ${p.peakAzimuth.toFixed(1)}° → 出境方位 ${p.exitAzimuth.toFixed(1)}° · 起跟仰角 ${p.minEl}°` +
@@ -8472,13 +11706,21 @@ function selectPass(id, scrollTo) {
   if (row) row.classList.add('tr-selected');
 
   layoutVis();
+  layoutGlobe();
+  buildGlobeOrbit();
+  focusGlobeOnPass(true);
   drawSky();
   drawElev();
+  drawGlobe();
+  drawTimeline();
+  ensureVisAmbient();
 }
 
 function stopAnim() {
   visState.playing = false;
   if (visState.raf) { cancelAnimationFrame(visState.raf); visState.raf = null; }
+  const btn = document.getElementById('btnPlay');
+  if (btn) btn.classList.remove('is-playing');
 }
 
 function requestRender() {
@@ -8507,6 +11749,7 @@ function renderFrame(now) {
   visState.rp = Math.abs(d) < 0.0006 ? target : visState.rp + d * 0.26;
 
   const btn = document.getElementById('btnPlay');
+  btn.classList.toggle('is-playing', visState.playing);
   if (!visState.playing && visState.progress != null) {
     const want = visState.progress >= 0.999 ? '重播'
                : visState.progress > 0 ? '继续播放' : '播放过境过程';
@@ -8524,9 +11767,12 @@ function renderFrame(now) {
 
   drawSky();
   drawElev();
+  drawGlobe();
 
   if (visState.playing || Math.abs(target - visState.rp) > 0.0006) {
     visState.raf = requestAnimationFrame(renderFrame);
+  } else {
+    ensureVisAmbient();
   }
 }
 
@@ -8537,6 +11783,8 @@ function togglePlay() {
   if (visState.playing) {
     visState.playing = false;
     btn.textContent = '继续播放';
+    btn.classList.remove('is-playing');
+    ensureVisAmbient();
     return;
   }
   const base = (visState.progress != null && visState.progress >= 1) ? 0 : (visState.progress || 0);
@@ -8545,9 +11793,9 @@ function togglePlay() {
   visState.progress = base;
   visState.animBaseProgress = base;
   visState.animStart = performance.now();
-  const durSec = (sel.pass.exitTime.getTime() - sel.pass.riseTime.getTime()) / 1000;
-  visState.animDur = clamp(durSec * 16, 6500, 13000) * (1 - base);
+  visState.animDur = visBaseDur(sel) * (1 - base) / (visState.speed || 1);
   btn.textContent = '暂停';
+  btn.classList.add('is-playing');
   requestRender();
 }
 
@@ -8582,6 +11830,7 @@ function initElevInteraction() {
       visState.hoverProg = prog;
       drawSky();
       drawElev();
+      drawGlobe();
     }
   });
 
@@ -8601,6 +11850,7 @@ function initElevInteraction() {
       visState.hoverProg = null;
       drawSky();
       drawElev();
+      drawGlobe();
     }
   });
 
@@ -8632,8 +11882,10 @@ function onVisResize() {
     const content = document.getElementById('visContent');
     if (!visState.selected || !content || content.style.display === 'none') return;
     layoutVis();
+    layoutGlobe();
     drawSky();
     drawElev();
+    drawGlobe();
   });
 }
 
@@ -8642,6 +11894,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // 0. 背景动画（星空 + 环绕地球）与时间轴交互
   initSpace();
   initElevInteraction();
+  initVisUpgrade();
   window.addEventListener('resize', onVisResize);
 
   // 1. 恢复站址与预测时长
@@ -8685,13 +11938,62 @@ window.addEventListener('DOMContentLoaded', () => {
 
 /* ================= 纯计算函数（便于单元验证） ================= */
 
+// 大地系 (A, E) → XY 座架 (X 下轴, Y 上轴，均 ∈ [-90°, +90°])
+// X 轴底座沿方位 φ₀ 铺设，天顶为 (X=0, Y=0)
+function geodeticToXY(azDeg, elDeg, xAxisAzDeg) {
+  const rad = Math.PI / 180;
+  const aRel = (azDeg - (xAxisAzDeg || 0)) * rad;
+  const el = elDeg * rad;
+  const sinY = Math.max(-1, Math.min(1, Math.cos(el) * Math.cos(aRel)));
+  const yDeg = Math.asin(sinY) / rad;
+  const xDeg = Math.atan2(Math.cos(el) * Math.sin(aRel), Math.sin(el)) / rad;
+  return { xDeg, yDeg };
+}
+
 function calcGainCore(input) {
-  const g3 = 31000 / (input.az3 * input.el3);
-  const g10 = 91000 / (input.az10 * input.el10);
+  const mount = input.mount || "xy";
+  let cos1 = 1, cos2 = 1, xDeg = 0, yDeg = 0;
+  if (mount === "xy") {
+    // XY 座架：X 轴在下，Y 轴在上 → X 轴扫描半径按 cos(Y) 压缩，Y 轴沿大圆扫描系数为 1
+    xDeg = input.xDeg || 0;
+    yDeg = input.yDeg || 0;
+    cos1 = Math.cos(yDeg * Math.PI / 180);
+    cos2 = 1;
+  } else {
+    // A-E 大地系座架：方位轴按 cos(E) 压缩，俯仰轴默认 1（可选 cos β）
+    cos1 = Math.cos((input.testEl || 0) * Math.PI / 180);
+    cos2 = Math.cos((input.elTilt || 0) * Math.PI / 180);
+  }
+  const az3Eff = input.az3 * cos1;
+  const az10Eff = input.az10 * cos1;
+  const el3Eff = input.el3 * cos2;
+  const el10Eff = input.el10 * cos2;
+
+  // 两轴各自等效 3dB / 10dB 增益（dBi）
+  const gAz3Db = 10 * Math.log10(31000 / (az3Eff * az3Eff));
+  const gAz10Db = 10 * Math.log10(91000 / (az10Eff * az10Eff));
+  const gEl3Db = 10 * Math.log10(31000 / (el3Eff * el3Eff));
+  const gEl10Db = 10 * Math.log10(91000 / (el10Eff * el10Eff));
+
+  // 未补偿对比值
+  const g3Raw = 31000 / (input.az3 * input.el3);
+  const g10Raw = 91000 / (input.az10 * input.el10);
+  const gRaw = 10 * Math.log10((g3Raw + g10Raw) / 2) - input.lf - input.lfeed;
+
+  // 补偿后综合增益
+  const g3 = 31000 / (az3Eff * el3Eff);
+  const g10 = 91000 / (az10Eff * el10Eff);
   const gm = (g3 + g10) / 2;
   const gmDb = 10 * Math.log10(gm);
+  const trigCompDb = -10 * Math.log10(cos1 * cos2);
   const g = gmDb - input.lf - input.lfeed;
-  return { g3, g10, g3Db: 10 * Math.log10(g3), g10Db: 10 * Math.log10(g10), gm, gmDb, lf: input.lf, lfeed: input.lfeed, g };
+  return {
+    mount, xDeg, yDeg, cos1, cos2, trigCompDb,
+    az3Eff, az10Eff, el3Eff, el10Eff,
+    gAz3Db, gAz10Db, gEl3Db, gEl10Db,
+    g3, g10, g3Db: 10 * Math.log10(g3), g10Db: 10 * Math.log10(g10),
+    gm, gmDb, lf: input.lf, lfeed: input.lfeed, g, gRaw
+  };
 }
 
 function calcRuze(sigmaMm, freqGHz) {
@@ -8842,6 +12144,104 @@ function copyText(text) {
 
 /* ================= 模块 1：增益 ================= */
 
+function updateBwPreview() {
+  const isTime = document.querySelector('input[name="bwInputMode"]:checked').value === "time";
+  const ids = [
+    ["az3", "gainSpeed1", "bwPrevAz3"],
+    ["el3", "gainSpeed2", "bwPrevEl3"],
+    ["az10", "gainSpeed1", "bwPrevAz10"],
+    ["el10", "gainSpeed2", "bwPrevEl10"]
+  ];
+  ids.forEach(function (pair) {
+    const el = document.getElementById(pair[2]);
+    if (!el) return;
+    if (!isTime) { el.textContent = ""; return; }
+    const dt = numVal(pair[0]);
+    const w = numVal(pair[1]);
+    if (dt !== null && !isNaN(dt) && dt > 0 && w !== null && !isNaN(w) && w > 0) {
+      el.textContent = "折算角度：" + fmt(dt * w, 3) + "°";
+    } else {
+      el.textContent = "";
+    }
+  });
+}
+
+function toggleMountMode() {
+  const isXY = document.querySelector('input[name="mountType"]:checked').value === "xy";
+  const isGeo = document.querySelector('input[name="xyAngleSrc"]:checked').value === "geodetic";
+  const isTime = document.querySelector('input[name="bwInputMode"]:checked').value === "time";
+  document.getElementById("xyCompWrap").classList.toggle("hidden", !isXY);
+  document.getElementById("aeCompWrap").classList.toggle("hidden", isXY);
+  document.getElementById("xyGeodeticFields").classList.toggle("hidden", !isGeo);
+  document.getElementById("xyDirectFields").classList.toggle("hidden", isGeo);
+  document.getElementById("bwSpeedFields").classList.toggle("hidden", !isTime);
+
+  const unit = isTime ? "s" : "°";
+  ["unitAz3", "unitEl3", "unitAz10", "unitEl10"].forEach(function (id) { setText(id, unit); });
+  setText("lblSpeed1", isXY ? "X 轴（下轴）扫描转速 ω₁" : "方位轴扫描转速 ω₁");
+  setText("lblSpeed2", isXY ? "Y 轴（上轴）扫描转速 ω₂" : "俯仰轴扫描转速 ω₂");
+
+  setText("bwSectionLabel", isXY
+    ? (isTime ? "两轴波束宽度实测参数（XY 座架 · 秒数 × 转速）" : "两轴波束宽度实测参数（XY 座架编码器角度）")
+    : (isTime ? "两轴波束宽度实测参数（A-E 座架 · 秒数 × 转速）" : "两轴波束宽度实测参数（A-E 大地系角度）"));
+  setText("compSectionLabel", isXY ? "XY 座架三角函数补偿（X 在下乘 cos Y，Y 在上为大圆）" : "大地系两轴三角函数补偿（方位乘 cos E，俯仰默认 1）");
+  setText("lblAz3", isXY ? (isTime ? "X 轴（下轴）3dB 扫描时间 Δt" : "X 轴（下轴）3dB 波束宽度 X₃") : (isTime ? "方位 3dB 扫描时间 Δt" : "方位 3dB 波束宽度 AZ₃"));
+  setText("lblEl3", isXY ? (isTime ? "Y 轴（上轴）3dB 扫描时间 Δt" : "Y 轴（上轴）3dB 波束宽度 Y₃") : (isTime ? "俯仰 3dB 扫描时间 Δt" : "俯仰 3dB 波束宽度 EL₃"));
+  setText("lblAz10", isXY ? (isTime ? "X 轴（下轴）10dB 扫描时间 Δt" : "X 轴（下轴）10dB 波束宽度 X₁₀") : (isTime ? "方位 10dB 扫描时间 Δt" : "方位 10dB 波束宽度 AZ₁₀"));
+  setText("lblEl10", isXY ? (isTime ? "Y 轴（上轴）10dB 扫描时间 Δt" : "Y 轴（上轴）10dB 波束宽度 Y₁₀") : (isTime ? "俯仰 10dB 扫描时间 Δt" : "俯仰 10dB 波束宽度 EL₁₀"));
+  document.getElementById("az3").placeholder = isTime ? "例：20.4" : "例：2.04";
+  document.getElementById("el3").placeholder = isTime ? "例：20.0" : "例：2.00";
+  document.getElementById("az10").placeholder = isTime ? "例：40.8" : "例：4.08";
+  document.getElementById("el10").placeholder = isTime ? "例：40.0" : "例：4.00";
+  updateBwPreview();
+
+  setText("gAxis1Label", isXY ? "X 轴（下轴）3dB / 10dB（补偿后）" : "方位轴 3dB / 10dB（补偿后）");
+  setText("gAxis2Label", isXY ? "Y 轴（上轴）3dB / 10dB" : "俯仰轴 3dB / 10dB（补偿后）");
+  document.getElementById("gTrigLabel").innerHTML = isXY ? "XY 座架三角补偿量 ΔG<sub>trig</sub>" : "大地系三角补偿量 ΔG<sub>trig</sub>";
+  const speedRow = isTime
+    ? '<div class="tex-row">' +
+        '<span class="tex-tag">扫描换算</span>' +
+        '<span class="tex"><i>θ</i><sub>bw</sub><span class="tex-sym">=</span><i>ω</i> · Δ<i>t</i></span>' +
+      '</div>'
+    : '';
+  document.getElementById("gainFormulaText").innerHTML = isXY
+    ? '<div class="tex-block">' +
+        speedRow +
+        '<div class="tex-row">' +
+          '<span class="tex-tag">XY 真空间角</span>' +
+          '<span class="tex"><i>X</i>′<span class="tex-sym">=</span><i>X</i><sub>bw</sub><span class="tex-op">cos</span><i>Y</i></span>' +
+          '<span class="tex"><i>Y</i>′<span class="tex-sym">=</span><i>Y</i><sub>bw</sub></span>' +
+          '<span class="tex">Δ<i>G</i><sub>trig</sub><span class="tex-sym">=</span>−10<span class="tex-op">lg</span>(<span class="tex-op">cos</span><i>Y</i>)</span>' +
+        '</div>' +
+        '<div class="tex-row">' +
+          '<span class="tex-tag">大地系换算</span>' +
+          '<span class="tex"><i>Y</i><span class="tex-sym">=</span><span class="tex-op">arcsin</span>(<span class="tex-op">cos</span><i>E</i> · <span class="tex-op">cos</span>(<i>A</i> − <i>φ</i><sub>0</sub>))</span>' +
+          '<span class="tex"><i>X</i><span class="tex-sym">=</span><span class="tex-op">atan2</span>(<span class="tex-op">cos</span><i>E</i> · <span class="tex-op">sin</span>(<i>A</i> − <i>φ</i><sub>0</sub>), <span class="tex-op">sin</span><i>E</i>)</span>' +
+        '</div>' +
+        '<div class="tex-row">' +
+          '<span class="tex-tag">综合净增益</span>' +
+          '<span class="tex"><i>G</i><sub>3</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">31000</span><span class="tex-den"><i>X</i><sub>3</sub>′ · <i>Y</i><sub>3</sub>′</span></span></span>' +
+          '<span class="tex"><i>G</i><sub>10</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">91000</span><span class="tex-den"><i>X</i><sub>10</sub>′ · <i>Y</i><sub>10</sub>′</span></span></span>' +
+          '<span class="tex"><i class="tex-hl">G</i><span class="tex-unit">(dBi)</span><span class="tex-sym">=</span>10<span class="tex-op">lg</span><span class="tex-paren">(</span><span class="tex-frac"><span class="tex-num"><i>G</i><sub>3</sub> + <i>G</i><sub>10</sub></span><span class="tex-den">2</span></span><span class="tex-paren">)</span><span class="tex-sym">−</span><i>L</i><sub>f</sub><span class="tex-sym">−</span><i>L</i><sub>feed</sub></span>' +
+        '</div>' +
+      '</div>'
+    : '<div class="tex-block">' +
+        speedRow +
+        '<div class="tex-row">' +
+          '<span class="tex-tag">大地系折算</span>' +
+          '<span class="tex"><i>AZ</i>′<span class="tex-sym">=</span><i>AZ</i><span class="tex-op">cos</span><i>E</i></span>' +
+          '<span class="tex"><i>EL</i>′<span class="tex-sym">=</span><i>EL</i><span class="tex-op">cos</span><i>β</i></span>' +
+          '<span class="tex">Δ<i>G</i><sub>trig</sub><span class="tex-sym">=</span>−10<span class="tex-op">lg</span>(<span class="tex-op">cos</span><i>E</i> · <span class="tex-op">cos</span><i>β</i>)</span>' +
+        '</div>' +
+        '<div class="tex-row">' +
+          '<span class="tex-tag">综合净增益</span>' +
+          '<span class="tex"><i>G</i><sub>3</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">31000</span><span class="tex-den"><i>AZ</i><sub>3</sub>′ · <i>EL</i><sub>3</sub>′</span></span></span>' +
+          '<span class="tex"><i>G</i><sub>10</sub><span class="tex-sym">=</span><span class="tex-frac"><span class="tex-num">91000</span><span class="tex-den"><i>AZ</i><sub>10</sub>′ · <i>EL</i><sub>10</sub>′</span></span></span>' +
+          '<span class="tex"><i class="tex-hl">G</i><span class="tex-unit">(dBi)</span><span class="tex-sym">=</span>10<span class="tex-op">lg</span><span class="tex-paren">(</span><span class="tex-frac"><span class="tex-num"><i>G</i><sub>3</sub> + <i>G</i><sub>10</sub></span><span class="tex-den">2</span></span><span class="tex-paren">)</span><span class="tex-sym">−</span><i>L</i><sub>f</sub><span class="tex-sym">−</span><i>L</i><sub>feed</sub></span>' +
+        '</div>' +
+      '</div>';
+}
+
 function toggleLfMode() {
   const mode = document.querySelector('input[name="lfMode"]:checked').value;
   const direct = mode === "direct";
@@ -8853,11 +12253,53 @@ function toggleLfMode() {
 function computeGain() {
   clearError("gainError");
   try {
-    const az3 = needNumber("az3", "方位 3dB 波束宽度 AZ₃", { min: 0, exclusive: true });
-    const el3 = needNumber("el3", "俯仰 3dB 波束宽度 EL₃", { min: 0, exclusive: true });
-    const az10 = needNumber("az10", "方位 10dB 波束宽度 AZ₁₀", { min: 0, exclusive: true });
-    const el10 = needNumber("el10", "俯仰 10dB 波束宽度 EL₁₀", { min: 0, exclusive: true });
+    const mount = document.querySelector('input[name="mountType"]:checked').value;
+    const isXY = mount === "xy";
+    const isTime = document.querySelector('input[name="bwInputMode"]:checked').value === "time";
+    let az3 = needNumber("az3", isXY ? (isTime ? "X 轴 3dB 扫描时间 Δt" : "X 轴 3dB 波束宽度 X₃") : (isTime ? "方位 3dB 扫描时间 Δt" : "方位 3dB 波束宽度 AZ₃"), { min: 0, exclusive: true });
+    let el3 = needNumber("el3", isXY ? (isTime ? "Y 轴 3dB 扫描时间 Δt" : "Y 轴 3dB 波束宽度 Y₃") : (isTime ? "俯仰 3dB 扫描时间 Δt" : "俯仰 3dB 波束宽度 EL₃"), { min: 0, exclusive: true });
+    let az10 = needNumber("az10", isXY ? (isTime ? "X 轴 10dB 扫描时间 Δt" : "X 轴 10dB 波束宽度 X₁₀") : (isTime ? "方位 10dB 扫描时间 Δt" : "方位 10dB 波束宽度 AZ₁₀"), { min: 0, exclusive: true });
+    let el10 = needNumber("el10", isXY ? (isTime ? "Y 轴 10dB 扫描时间 Δt" : "Y 轴 10dB 波束宽度 Y₁₀") : (isTime ? "俯仰 10dB 扫描时间 Δt" : "俯仰 10dB 波束宽度 EL₁₀"), { min: 0, exclusive: true });
+    if (isTime) {
+      const w1 = needNumber("gainSpeed1", isXY ? "X 轴扫描转速 ω₁" : "方位轴扫描转速 ω₁", { min: 0, exclusive: true });
+      const w2 = needNumber("gainSpeed2", isXY ? "Y 轴扫描转速 ω₂" : "俯仰轴扫描转速 ω₂", { min: 0, exclusive: true });
+      az3 = az3 * w1;
+      el3 = el3 * w2;
+      az10 = az10 * w1;
+      el10 = el10 * w2;
+      updateBwPreview();
+    }
     const lfeed = needNumber("lfeed", "馈源及网络损耗 L_feed", { min: 0, optional: true, def: 0 });
+
+    let xDeg = 0, yDeg = 0, testEl = 0, elTilt = 0, angleDesc = "";
+    if (isXY) {
+      const src = document.querySelector('input[name="xyAngleSrc"]:checked').value;
+      if (src === "geodetic") {
+        const geoAz = needNumber("gainGeoAz", "大地系跟踪方位角 A", { min: 0, optional: true, def: 0 });
+        const geoEl = needNumber("gainGeoEl", "大地系跟踪仰角 E", { min: 0, optional: true, def: 90 });
+        const xAxisAz = needNumber("gainXAxisAz", "X 轴基准方位 φ₀", { min: 0, optional: true, def: 0 });
+        if (geoEl > 90) throw new Error("大地系仰角 E 必须在 0° ~ 90° 之间");
+        const xy = geodeticToXY(geoAz, geoEl, xAxisAz);
+        xDeg = xy.xDeg;
+        yDeg = xy.yDeg;
+        angleDesc = "大地系 A=" + fmt(geoAz, 1) + "°, E=" + fmt(geoEl, 1) + "° → X=" + fmt(xDeg, 2) + "°, Y=" + fmt(yDeg, 2) + "°";
+      } else {
+        xDeg = needNumber("gainPosX", "X 轴当前角 X", { min: -90, optional: true, def: 0 });
+        yDeg = needNumber("gainPosY", "Y 轴当前角 Y", { min: -90, optional: true, def: 0 });
+        if (xDeg > 90 || xDeg < -90) throw new Error("X 轴运动范围为 −90° ~ +90°");
+        if (yDeg > 90 || yDeg < -90) throw new Error("Y 轴运动范围为 −90° ~ +90°");
+        angleDesc = "X=" + fmt(xDeg, 2) + "°, Y=" + fmt(yDeg, 2) + "°";
+      }
+      if (Math.abs(yDeg) >= 89.9) {
+        throw new Error("Y 轴角接近 ±90°（XY 座架地平盲区，cos Y ≈ 0），无法进行三角补偿");
+      }
+    } else {
+      testEl = needNumber("gainTestEl", "方位轴补偿仰角 E", { min: 0, optional: true, def: 0 });
+      elTilt = needNumber("gainElTilt", "俯仰轴三角补偿角 β", { min: 0, optional: true, def: 0 });
+      if (testEl >= 90) throw new Error("方位轴补偿仰角 E 必须小于 90°");
+      if (elTilt >= 90) throw new Error("俯仰轴三角补偿角 β 必须小于 90°");
+      angleDesc = "E=" + fmt(testEl, 1) + "°, β=" + fmt(elTilt, 1) + "°";
+    }
 
     let lf;
     let lfNote = "直接输入";
@@ -8872,24 +12314,44 @@ function computeGain() {
       lfNote = "σ=" + fmt(sigma, 3) + " mm，λ=" + fmt(ruze.lambdaMm, 3) + " mm，由 685.8·(σ/λ)² 计算";
     }
 
-    const res = calcGainCore({ az3, el3, az10, el10, lf, lfeed });
+    const res = calcGainCore({ mount, az3, el3, az10, el10, xDeg, yDeg, testEl, elTilt, lf, lfeed });
     calcState.G = res.g;
 
+    setText("gAzAxisVal", fmt(res.gAz3Db, 2) + " / " + fmt(res.gAz10Db, 2));
+    setText("gElAxisVal", fmt(res.gEl3Db, 2) + " / " + fmt(res.gEl10Db, 2));
+    if (isXY) {
+      setText("gAzAxisNote", "X₃'=" + fmt(res.az3Eff, 3) + "°，X₁₀'=" + fmt(res.az10Eff, 3) + "°（×cos" + fmt(res.yDeg, 1) + "°=" + fmt(res.cos1, 4) + "）");
+      setText("gElAxisNote", "Y₃'=" + fmt(res.el3Eff, 3) + "°，Y₁₀'=" + fmt(res.el10Eff, 3) + "°（上轴沿大圆 ×1）");
+      setText("gTrigNote", angleDesc + "（cosY=" + fmt(res.cos1, 4) + "）");
+    } else {
+      setText("gAzAxisNote", "AZ₃'=" + fmt(res.az3Eff, 3) + "°，AZ₁₀'=" + fmt(res.az10Eff, 3) + "°（×cos" + fmt(testEl, 1) + "°=" + fmt(res.cos1, 4) + "）");
+      setText("gElAxisNote", "EL₃'=" + fmt(res.el3Eff, 3) + "°，EL₁₀'=" + fmt(res.el10Eff, 3) + "°（×cos" + fmt(elTilt, 1) + "°=" + fmt(res.cos2, 4) + "）");
+      setText("gTrigNote", "E=" + fmt(testEl, 1) + "° (cosE=" + fmt(res.cos1, 4) + ")，β=" + fmt(elTilt, 1) + "° (cosβ=" + fmt(res.cos2, 4) + ")");
+    }
+    setText("gTrigVal", (res.trigCompDb >= 0 ? "+" : "") + fmt(res.trigCompDb, 2));
+
     setText("g3Val", fmt(res.g3, 1));
-    setText("g3dbVal", fmt(res.g3Db, 2) + " dB");
+    setText("g3dbVal", fmt(res.g3Db, 2));
     setText("g10Val", fmt(res.g10, 1));
-    setText("g10dbVal", fmt(res.g10Db, 2) + " dB");
+    setText("g10dbVal", fmt(res.g10Db, 2));
     setText("gmVal", fmt(res.gm, 1));
-    setText("gmdbVal", fmt(res.gmDb, 2) + " dB");
+    setText("gmdbVal", fmt(res.gmDb, 2));
     setText("lfVal", fmt(res.lf, 3));
     setText("lfNote", lfNote);
     setText("lfeedVal", fmt(res.lfeed, 2));
     setText("gVal", fmt(res.g, 2));
+    setText("gRawCompare", res.trigCompDb > 0.0005
+      ? "未补偿 " + fmt(res.gRaw, 2) + " dBi，" + (isXY ? "XY座架" : "大地系") + "三角补偿 +" + fmt(res.trigCompDb, 2) + " dB"
+      : "G = 10·lg[(G₃+G₁₀)/2] − L_f − L_feed");
 
     lastResults.gain = {
       values: [
-        ["G₃（线性）", fmt(res.g3, 1)],
-        ["G₁₀（线性）", fmt(res.g10, 1)],
+        ["座架与角度", (isXY ? "XY座架（X下Y上）" : "A-E座架") + " · " + angleDesc],
+        [isXY ? "X轴 3dB/10dB 等效增益" : "方位轴 3dB/10dB 等效增益", fmt(res.gAz3Db, 2) + " / " + fmt(res.gAz10Db, 2) + " dBi (" + fmt(res.az3Eff, 3) + "°)"],
+        [isXY ? "Y轴 3dB/10dB 等效增益" : "俯仰轴 3dB/10dB 等效增益", fmt(res.gEl3Db, 2) + " / " + fmt(res.gEl10Db, 2) + " dBi (" + fmt(res.el3Eff, 3) + "°)"],
+        ["三角补偿量 ΔG_trig", "+" + fmt(res.trigCompDb, 2) + " dB"],
+        ["G₃（线性 / dB）", fmt(res.g3, 1) + " (" + fmt(res.g3Db, 2) + " dB)"],
+        ["G₁₀（线性 / dB）", fmt(res.g10, 1) + " (" + fmt(res.g10Db, 2) + " dB)"],
         ["平均线性增益 (G₃+G₁₀)/2", fmt(res.gm, 1)],
         ["L_f (dB)", fmt(res.lf, 3)],
         ["L_feed (dB)", fmt(res.lfeed, 2)],
@@ -8905,7 +12367,7 @@ function computeGain() {
     if (!manualOverride.eirpG) {
       setValue("eirpG", fmtShort(res.g));
     }
-    toast("增益计算完成，G = " + fmt(res.g, 2) + " dBi");
+    toast("增益计算完成，G = " + fmt(res.g, 2) + " dBi（含三角补偿 +" + fmt(res.trigCompDb, 2) + " dB）");
   } catch (err) {
     showError("gainError", err.message);
   }
@@ -8919,13 +12381,25 @@ function clearGain() {
   ["az3", "el3", "az10", "el10", "lfDirect", "ruzeSigma", "ruzeFreq"].forEach(function (id) {
     document.getElementById(id).value = "";
   });
+  document.getElementById("gainGeoAz").value = "0";
+  document.getElementById("gainGeoEl").value = "90";
+  document.getElementById("gainXAxisAz").value = "0";
+  document.getElementById("gainPosX").value = "0";
+  document.getElementById("gainPosY").value = "0";
+  document.getElementById("gainTestEl").value = "0";
+  document.getElementById("gainElTilt").value = "0";
   document.getElementById("lfeed").value = "0";
   document.getElementById("lfModeDirect").checked = true;
   toggleLfMode();
+  toggleMountMode();
   clearError("gainError");
-  ["g3Val", "g3dbVal", "g10Val", "g10dbVal", "gmVal", "gmdbVal", "lfVal", "lfeedVal", "gVal"].forEach(function (id) {
+  ["gAzAxisVal", "gElAxisVal", "gTrigVal", "g3Val", "g3dbVal", "g10Val", "g10dbVal", "gmVal", "gmdbVal", "lfVal", "lfeedVal", "gVal"].forEach(function (id) {
     setText(id, "—");
   });
+  setText("gAzAxisNote", "X₃'=X₃·cosY / X₁₀'=X₁₀·cosY");
+  setText("gElAxisNote", "Y₃'=Y₃ / Y₁₀'=Y₁₀（上轴沿大圆扫描）");
+  setText("gTrigNote", "−10·lg(cosY)");
+  setText("gRawCompare", "G = 10·lg[(G₃+G₁₀)/2] − L_f − L_feed");
   setText("lfNote", "默认 0");
   delete lastResults.gain;
   setSaveEnabled("gain", false);
@@ -8934,12 +12408,15 @@ function clearGain() {
 function gainSummary() {
   return [
     "【模块 1 · 抛物面天线增益】",
-    "G₃ = " + document.getElementById("g3Val").textContent,
-    "G₁₀ = " + document.getElementById("g10Val").textContent,
+    document.getElementById("gAxis1Label").textContent + " = " + document.getElementById("gAzAxisVal").textContent + " dBi（" + document.getElementById("gAzAxisNote").textContent + "）",
+    document.getElementById("gAxis2Label").textContent + " = " + document.getElementById("gElAxisVal").textContent + " dBi（" + document.getElementById("gElAxisNote").textContent + "）",
+    "三角补偿 ΔG_trig = " + document.getElementById("gTrigVal").textContent + " dB（" + document.getElementById("gTrigNote").textContent + "）",
+    "G₃ = " + document.getElementById("g3Val").textContent + "（" + document.getElementById("g3dbVal").textContent + "）",
+    "G₁₀ = " + document.getElementById("g10Val").textContent + "（" + document.getElementById("g10dbVal").textContent + "）",
     "(G₃+G₁₀)/2 = " + document.getElementById("gmVal").textContent,
     "L_f = " + document.getElementById("lfVal").textContent + " dB（" + document.getElementById("lfNote").textContent + "）",
     "L_feed = " + document.getElementById("lfeedVal").textContent + " dB",
-    "G = " + document.getElementById("gVal").textContent + " dBi"
+    "G = " + document.getElementById("gVal").textContent + " dBi（" + document.getElementById("gRawCompare").textContent + "）"
   ].join("\n");
 }
 
@@ -9618,11 +13095,24 @@ function clearAllRecords() {
 /* ================= 示例数据 ================= */
 
 function loadDemo() {
-  // 模块 1
-  setValue("az3", "2");
-  setValue("el3", "2");
-  setValue("az10", "4");
-  setValue("el10", "4");
+  // 模块 1（XY 座架实测示例：X=+45°、Y=-12°，电机转速 0.1°/s，频谱仪 3dB/10dB 扫描秒数）
+  document.getElementById("mountXY").checked = true;
+  document.getElementById("bwModeTime").checked = true;
+  document.getElementById("xySrcDirect").checked = true;
+  setValue("gainSpeed1", "0.1");
+  setValue("gainSpeed2", "0.1");
+  setValue("az3", "20.45");
+  setValue("el3", "20.0");
+  setValue("az10", "40.9");
+  setValue("el10", "40.0");
+  setValue("gainPosX", "45");
+  setValue("gainPosY", "-12");
+  setValue("gainGeoAz", "30");
+  setValue("gainGeoEl", "45");
+  setValue("gainXAxisAz", "0");
+  setValue("gainTestEl", "45");
+  setValue("gainElTilt", "0");
+  toggleMountMode();
   document.getElementById("lfModeDirect").checked = true;
   toggleLfMode();
   setValue("lfDirect", "0");
@@ -9687,6 +13177,12 @@ function initApp() {
   // Lf 模式切换
   document.querySelectorAll('input[name="lfMode"]').forEach(function (radio) {
     radio.addEventListener("change", toggleLfMode);
+  });
+  document.querySelectorAll('input[name="mountType"], input[name="xyAngleSrc"], input[name="bwInputMode"]').forEach(function (radio) {
+    radio.addEventListener("change", toggleMountMode);
+  });
+  ["az3", "el3", "az10", "el10", "gainSpeed1", "gainSpeed2"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateBwPreview);
   });
 
   // EIRP 方法切换
@@ -9795,6 +13291,7 @@ function initApp() {
   document.getElementById("btnPointCsv").addEventListener("click", exportPointCsv);
 
   toggleLfMode();
+  toggleMountMode();
   setEirpMethod("tx");
 }
 
