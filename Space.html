@@ -7382,6 +7382,23 @@ body:not(.ant-mode) .mac-dock {
                     <button onclick="addByNorad()" style="width:100%;">获取并添加</button>
                   </div>
                 </div>
+                <div class="geo-quick-box">
+                  <label>或快速添加静止星（GEO，默认 128.5°E）</label>
+                  <div class="grid" style="margin-top:4px;">
+                    <div>
+                      <label>定点经度 (°E，西经填负数)</label>
+                      <input type="number" id="geoLonInput" value="128.5" min="-180" max="180" step="0.1" placeholder="128.5">
+                    </div>
+                    <div>
+                      <label>卫星名称 / 别名（可选）</label>
+                      <input type="text" id="geoAliasInput" placeholder="默认：128.5°E 静止星">
+                    </div>
+                    <div style="display:flex; align-items:flex-end;">
+                      <button type="button" onclick="addGeoSatellite()" style="width:100%;">添加静止星</button>
+                    </div>
+                  </div>
+                  <div class="hint" style="margin-top:6px;">支持任意 GEO 静止星（含 128.5°E 及真实 NORAD 如 #41034 LAOSAT 1）；每次预报自动给出最近 1 小时过境窗口，支持导出 Excel 轨道文件。</div>
+                </div>
                 <div style="margin-top:12px;">
                   <label>或手动粘贴 TLE / OMM</label>
                   <div style="margin-bottom:8px;">
@@ -7461,8 +7478,19 @@ body:not(.ant-mode) .mac-dock {
       <div class="drawer-sec" data-dsec="table">
         <div class="panel">
           <h2>过境窗口（北京时间）
-            <button id="btnExportExcel" class="export-btn" onclick="exportExcel()" disabled>导出 Excel</button>
+            <button id="btnExportExcel" class="export-btn" onclick="exportExcel()" disabled>导出总表</button>
           </h2>
+          <div id="passOrbitExportBar" class="pass-orbit-bar" style="display:none;">
+            <span class="pob-lbl">轨道文件导出</span>
+            <select id="orbitExportStep" aria-label="轨道导出采样步长" title="设置导出轨道 Excel 文件的时间步长">
+              <option value="1" selected>1 秒/点</option>
+              <option value="2">2 秒/点</option>
+              <option value="5">5 秒/点</option>
+              <option value="10">10 秒/点</option>
+            </select>
+            <button type="button" class="lb-open" id="btnExportSelectedOrbit" onclick="exportSelectedPassesOrbitExcel()">导出当前圈次轨道</button>
+            <button type="button" class="ghost tiny" id="btnClearPassChecks" onclick="clearCheckedPasses()" style="display:none;">清空勾选</button>
+          </div>
           <div id="results"><div class="empty">勾选卫星后点击"开始预报所选卫星"</div></div>
         </div>
       </div>
@@ -8697,7 +8725,7 @@ function loadSats() {
       const prev = byId.get(cid);
       if (prev) {
         // 同一颗卫星的重复记录：合并信息，TLE 取更新的那份
-        for (const k of ['alias', 'group', 'dtPol', 'tlPol', 'dtFreq', 'tlFreq', 'dtRate', 'dtEirp', 'dtEbN0', 'dtCodingGain', 'dtBw', 'tlRate', 'tlEirp']) {
+        for (const k of ['alias', 'group', 'dtPol', 'tlPol', 'dtFreq', 'tlFreq', 'dtRate', 'dtEirp', 'dtEbN0', 'dtCodingGain', 'dtBw', 'tlRate', 'tlEirp', 'isSyntheticGeo', 'geoLon']) {
           if ((prev[k] == null || prev[k] === '') && s[k] != null && s[k] !== '') prev[k] = s[k];
         }
         if ((s.tleUpdatedAt || 0) > (prev.tleUpdatedAt || 0)) {
@@ -9211,6 +9239,10 @@ function mergeIntoLibrary(newSats) {
       for (const k of ['dtPol', 'tlPol', 'dtFreq', 'tlFreq', 'dtRate', 'dtEirp', 'dtEbN0', 'dtCodingGain', 'dtBw', 'tlRate', 'tlEirp']) {
         if (ns[k] == null) ns[k] = sats[idx][k] || '';
       }
+      if (ns.isSyntheticGeo == null && sats[idx].isSyntheticGeo) {
+        ns.isSyntheticGeo = true;
+        ns.geoLon = sats[idx].geoLon;
+      }
       sats[idx] = ns; updated++;
     } else {
       if (typeof ns.alias !== 'string') ns.alias = '';
@@ -9447,9 +9479,9 @@ function renderSatList() {
     return row + `<div class="tle-view">
       <div class="tle-head">
         <strong style="color:${satColor(s)}">${escapeHtml(displayName(s))}</strong>
-        <span style="color:#9ed4f7;">#${id}</span>
-        <span style="color:#8fadc9;">历元 ${epoch || '—'}</span>
-        <span style="color:#8fadc9;">TLE 更新时间 ${updated}</span>
+        <span class="tle-meta-id">#${id}</span>
+        <span class="tle-meta">历元 ${epoch || '—'}</span>
+        <span class="tle-meta">TLE 更新时间 ${updated}</span>
       </div>
       <div class="tle-lines">
         <div class="tle-line">${escapeHtml(s.line1)}</div>
@@ -9464,10 +9496,10 @@ function renderSatList() {
         <button class="ghost tiny" onclick="saveSatelliteGroup('${id}')">保存分组</button>
         <button class="ghost tiny" onclick="refreshTLEById('${id}')">更新此卫星</button>
       </div>
-      <div style="margin-top:12px;border-top:1px dashed #1b3853;padding-top:10px;">
+      <div class="tle-comms-sec">
         <div class="tle-head" style="margin-bottom:8px;">
-          <strong style="color:#9db8d0;">数传与遥测（站星链路匹配参数）</strong>
-          <span style="color:#7d9cba;font-size:0.72rem;">保存后自动参与站星匹配与链路余量仿真</span>
+          <strong class="tle-comms-title">数传与遥测（站星链路匹配参数）</strong>
+          <span class="tle-meta" style="font-size:0.72rem;">保存后自动参与站星匹配与链路余量仿真</span>
         </div>
         <div class="grid">
           <div>
@@ -9652,6 +9684,98 @@ function addByManual() {
   setStatus(msg, 'success');
   document.getElementById('newTleText').value = '';
   document.getElementById('manualAlias').value = '';
+}
+
+function formatGeoLonTag(lonDeg) {
+  const abs = Math.abs(lonDeg);
+  const s = Number.isInteger(abs) ? String(abs) : abs.toFixed(1).replace(/\.0$/, '');
+  return `${s}°${lonDeg >= 0 ? 'E' : 'W'}`;
+}
+
+function buildGeoTle(lonDeg, alias, epochDate) {
+  const lonRaw = Number(lonDeg);
+  if (!Number.isFinite(lonRaw) || lonRaw < -180 || lonRaw > 180) {
+    throw new Error('静止星定点经度需在 -180° ~ 180° 之间');
+  }
+  const lon = +lonRaw.toFixed(2);
+  const epoch = epochDate instanceof Date ? epochDate : new Date();
+  const lon360 = ((lon % 360) + 360) % 360;
+  const noradNum = 90000 + Math.round(lon360 * 10); // 90000 ~ 93600，如 128.5°E -> 91285
+  const gmstDeg = ((satellite.gstime(epoch) * RAD) % 360 + 360) % 360;
+  const lonLabel = formatGeoLonTag(lon);
+  const objName = `GEO ${Math.abs(lon).toFixed(1).replace(/\.0$/, '')}${lon >= 0 ? 'E' : 'W'}`;
+
+  const makePair = (raanDeg) => {
+    const raan = ((raanDeg % 360) + 360) % 360;
+    return ommToTleLines({
+      OBJECT_NAME: objName,
+      OBJECT_ID: `${epoch.getUTCFullYear()}-900A`,
+      EPOCH: epoch.toISOString(),
+      MEAN_MOTION: 1.00273791,
+      ECCENTRICITY: 0.00001,
+      INCLINATION: 0.0001,
+      RA_OF_ASC_NODE: raan,
+      ARG_OF_PERICENTER: 0,
+      MEAN_ANOMALY: 0,
+      EPHEMERIS_TYPE: 0,
+      CLASSIFICATION_TYPE: 'U',
+      NORAD_CAT_ID: noradNum,
+      ELEMENT_SET_NO: 999,
+      REV_AT_EPOCH: 1,
+      BSTAR: 0,
+      MEAN_MOTION_DOT: 0,
+      MEAN_MOTION_DDOT: 0,
+    });
+  };
+
+  // 两步闭环修正 RAAN，确保 SGP4 传播后的星下点经度与目标经度误差 < 0.001°
+  let raan = (gmstDeg + lon + 360) % 360;
+  let tle = makePair(raan);
+  for (let iter = 0; iter < 2; iter++) {
+    const sr = satellite.twoline2satrec(tle.line1, tle.line2);
+    const actualLon = getSubsatLonDeg(sr, epoch);
+    if (!Number.isFinite(actualLon)) break;
+    const err = ((lon - actualLon + 540) % 360) - 180;
+    if (Math.abs(err) < 0.0005) break;
+    raan = (raan + err + 360) % 360;
+    tle = makePair(raan);
+  }
+  const verified = normalizeTlePair(tle.line1, tle.line2, String(noradNum));
+  return {
+    noradId: verified.noradId,
+    name: tle.name,
+    alias: (alias && String(alias).trim()) ? String(alias).trim() : `${lonLabel} 静止星`,
+    group: '静止轨道 GEO',
+    line1: verified.line1,
+    line2: verified.line2,
+    isSyntheticGeo: true,
+    geoLon: lon,
+    selected: true,
+    addedAt: Date.now(),
+    tleUpdatedAt: Date.now(),
+  };
+}
+
+function addGeoSatellite() {
+  const lonEl = document.getElementById('geoLonInput');
+  const aliasEl = document.getElementById('geoAliasInput');
+  const lonVal = parseFloat(lonEl ? lonEl.value : '128.5');
+  if (!Number.isFinite(lonVal) || lonVal < -180 || lonVal > 180) {
+    setStatus('请输入有效的静止星经度（-180 ~ 180°，默认 128.5）', 'error');
+    return;
+  }
+  const alias = aliasEl ? aliasEl.value.trim() : '';
+  try {
+    const sat = buildGeoTle(lonVal, alias, new Date());
+    const r = mergeIntoLibrary([sat]);
+    const sr = satellite.twoline2satrec(sat.line1, sat.line2);
+    const actualLon = getSubsatLonDeg(sr, new Date());
+    const lonInfo = Number.isFinite(actualLon) ? `，当前星下点 ${formatGeoLonTag(actualLon)}` : '';
+    setStatus(`已添加静止星：${displayName(sat)}（#${sat.noradId}${lonInfo}，新增 ${r.added}，更新 ${r.updated}）— 每次预报自动给出最近 1 小时窗口`, 'success');
+    if (aliasEl) aliasEl.value = '';
+  } catch (e) {
+    setStatus(`添加静止星失败: ${e.message}`, 'error');
+  }
 }
 
 // ==================== 导入 / 导出（含站址） ====================
@@ -10102,11 +10226,17 @@ async function refreshTLEFor(targets, scopeLabel) {
     for (let i = 0; i < targets.length; i++) {
       const s = targets[i];
       try {
-        const tle = await fetchTLE(s.noradId, 8000);
-
-        fetched.push({ noradId: s.noradId, line1: tle.line1, line2: tle.line2, fromCatalog: !!tle.fromCatalog,
-          tleUpdatedAt: tle.fromCatalog ? (tle.tleUpdatedAt || Date.now()) : Date.now() });
-        ok++;
+        if (s.isSyntheticGeo && Number.isFinite(+s.geoLon)) {
+          const geoSat = buildGeoTle(+s.geoLon, s.alias, new Date());
+          fetched.push({ noradId: s.noradId, line1: geoSat.line1, line2: geoSat.line2, fromCatalog: false,
+            tleUpdatedAt: Date.now() });
+          ok++;
+        } else {
+          const tle = await fetchTLE(s.noradId, 8000);
+          fetched.push({ noradId: s.noradId, line1: tle.line1, line2: tle.line2, fromCatalog: !!tle.fromCatalog,
+            tleUpdatedAt: tle.fromCatalog ? (tle.tleUpdatedAt || Date.now()) : Date.now() });
+          ok++;
+        }
       } catch (e) {
         fail++;
         // 记住第一条失败原因：否则只显示「失败 N」，用户无从判断是断网、编录号超范围还是目标已失效
@@ -10235,27 +10365,156 @@ function binarySearchMask(satrec, observerGd, mask, t1, t2, goingUp) {
   return new Date((lo + hi) / 2);
 }
 
+function isGeoSatrec(satrec) {
+  if (!satrec || !Number.isFinite(satrec.no)) return false;
+  const revPerDay = satrec.no * 1440 / (2 * Math.PI);
+  return revPerDay >= 0.90 && revPerDay <= 1.10 && (satrec.ecco || 0) < 0.15;
+}
+
+function getSubsatLonDeg(satrec, date) {
+  try {
+    const pv = satellite.propagate(satrec, date);
+    if (!pv || !pv.position) return NaN;
+    const geo = satellite.eciToGeodetic(pv.position, satellite.gstime(date));
+    return ((geo.longitude * RAD + 540) % 360) - 180;
+  } catch { return NaN; }
+}
+
+function buildPassRecord(satrec, observerGd, minEl, riseTime, exitTime, mask, extra) {
+  const riseLook = getLook(satrec, observerGd, riseTime, true);
+  const duration = exitTime.getTime() - riseTime.getTime();
+  // 常规过境保持 5 秒步长；静止星 1 小时窗口用 15 秒步长（241 点）兼顾精度与速度
+  const sampleStepMs = duration > 30 * 60 * 1000 ? 15000 : 5000;
+
+  let maxEl = -90, tPeak = riseTime.getTime(), peakAz = riseLook ? riseLook.azimuth : 0;
+  const track = [];
+  for (let tt = riseTime.getTime(); tt <= exitTime.getTime(); tt += sampleStepMs) {
+    const l = getLook(satrec, observerGd, new Date(tt), true);
+    if (l) {
+      track.push(makeTrackPoint(tt, l));
+      if (l.elevation > maxEl) { maxEl = l.elevation; tPeak = tt; peakAz = l.azimuth; }
+    }
+  }
+  const exitLook = getLook(satrec, observerGd, exitTime, true);
+  if (exitLook && track.at(-1)?.t !== +exitTime) {
+    track.push(makeTrackPoint(+exitTime, exitLook));
+    if (exitLook.elevation > maxEl) { maxEl = exitLook.elevation; tPeak = +exitTime; peakAz = exitLook.azimuth; }
+  }
+  // 在最高采样点两侧细化峰值，过境图、链路曲线和导出共用同一组时间点。
+  let lo = Math.max(+riseTime, tPeak - sampleStepMs), hi = Math.min(+exitTime, tPeak + sampleStepMs);
+  for (let k = 0; k < 20 && hi - lo > 5; k++) {
+    const tA = lo + (hi - lo) / 3, tB = hi - (hi - lo) / 3;
+    const a = getLook(satrec, observerGd, new Date(tA)), b = getLook(satrec, observerGd, new Date(tB));
+    if (!a || !b) break;
+    if (a.elevation < b.elevation) lo = tA; else hi = tB;
+  }
+  const ttPeak = Math.round((lo + hi) / 2);
+  const refined = getLook(satrec, observerGd, new Date(ttPeak), true);
+  if (refined && refined.elevation > maxEl) {
+    maxEl = refined.elevation; peakAz = refined.azimuth; tPeak = ttPeak;
+    if (!track.some(pt => pt.t === tPeak)) track.push(makeTrackPoint(tPeak, refined));
+    track.sort((a, b) => a.t - b.t);
+  }
+  if (maxEl < -80 && riseLook) maxEl = riseLook.elevation;
+
+  // 地面遮蔽：逐采样点判「仰角是否低于该方位的遮蔽角」，跨越点二分细化到秒级。
+  // 遮挡只做增量标注，不参与升降交点、过境是否成立、排序 —— 这些仍只由 minEl 决定。
+  const blockedSpans = [];
+  if (mask && mask.length) {
+    const clearAt = p => {
+      const l = getLook(satrec, observerGd, new Date(p));
+      return l ? l.elevation - maskElevationAt(mask, l.azimuth) : null;
+    };
+    let open = null, prevT = null, prevClear = true;
+    for (const pt of track) {
+      const c = clearAt(pt.t);
+      const clear = c == null || c >= 0;   // 取不到时按可接收处理，不凭空判定为遮挡
+      if (!clear && open == null) {
+        open = (prevT != null && prevClear)
+          ? binarySearchMask(satrec, observerGd, mask, new Date(prevT), new Date(pt.t), false).getTime()
+          : pt.t;
+      } else if (clear && open != null) {
+        const tEnd = (prevT != null && !prevClear)
+          ? binarySearchMask(satrec, observerGd, mask, new Date(prevT), new Date(pt.t), true).getTime()
+          : pt.t;
+        if (tEnd > open) blockedSpans.push({ t0: open, t1: tEnd });
+        open = null;
+      }
+      prevT = pt.t;
+      prevClear = clear;
+    }
+    if (open != null && exitTime.getTime() > open) {
+      blockedSpans.push({ t0: open, t1: exitTime.getTime() });
+    }
+  }
+  const blockedMs = blockedSpans.reduce((s, x) => s + (x.t1 - x.t0), 0);
+  const clearMs = Math.max(0, duration - blockedMs);
+
+  return {
+    riseTime, exitTime,
+    duration,
+    maxElevation: maxEl,
+    maxElevationTime: new Date(tPeak),
+    riseAzimuth: riseLook ? riseLook.azimuth : 0,
+    exitAzimuth: exitLook ? exitLook.azimuth : 0,
+    peakAzimuth: peakAz,
+    minEl,
+    track,
+    mask: mask || [],
+    blockedSpans,
+    blockedMs,
+    clearMs,
+    fullyBlocked: (mask && mask.length) ? clearMs <= 0 : false,
+    ...(extra || {}),
+  };
+}
+
 function predictPasses(satrec, observerGd, minEl, startDate, hoursAhead, mask) {
   const passes = [];
   const stepMs = 30 * 1000;
-  const endTime = startDate.getTime() + hoursAhead * 3600 * 1000;
+  const t0 = Math.floor(startDate.getTime() / 1000) * 1000;
+  const endTime = t0 + hoursAhead * 3600 * 1000;
+  const geoMode = isGeoSatrec(satrec);
 
-  let t = startDate.getTime();
+  let t = t0;
   let prevLook = getLook(satrec, observerGd, new Date(t));
   if (!prevLook) { t += stepMs; prevLook = getLook(satrec, observerGd, new Date(t)); }
-  let prevAbove = prevLook ? prevLook.elevation >= minEl : false;
+  const startAbove = prevLook ? prevLook.elevation >= minEl : false;
+  let prevAbove = startAbove;
   let prevTime = t;
 
+  // 静止星（GEO）持续可见时：每次预报直接给出最近 1 小时过境窗口 [t0, t0 + 1h]，
+  // 便于 3D/2D 联动查看、链路预算及一键导出逐秒 Excel 轨道文件。
+  if (geoMode && startAbove) {
+    const tGeoTarget = Math.min(endTime, t0 + 3600 * 1000);
+    let exitTime = new Date(tGeoTarget);
+    for (let tt = t0 + 60000; tt <= tGeoTarget; tt += 60000) {
+      const lk = getLook(satrec, observerGd, new Date(tt));
+      if (!lk || lk.elevation < minEl) {
+        exitTime = binarySearchCrossing(satrec, observerGd, minEl, new Date(tt - 60000), new Date(tt), false);
+        break;
+      }
+    }
+    if (exitTime.getTime() > t0) {
+      passes.push(buildPassRecord(satrec, observerGd, minEl, new Date(t0), exitTime, mask, {
+        isGeoWindow: true,
+        geoLon: getSubsatLonDeg(satrec, new Date(t0)),
+      }));
+    }
+    return passes;
+  }
+
+  let stayedAboveAllWindow = startAbove;
   while (t < endTime) {
     const nextT = t + stepMs;
     if (nextT > endTime) break;
     const look = getLook(satrec, observerGd, new Date(nextT));
-    if (!look) { prevAbove = false; prevTime = nextT; t = nextT; continue; }
+    if (!look) { prevAbove = false; stayedAboveAllWindow = false; prevTime = nextT; t = nextT; continue; }
     const above = look.elevation >= minEl;
+    if (!above) stayedAboveAllWindow = false;
 
     if (!prevAbove && above) {
       const riseTime = binarySearchCrossing(satrec, observerGd, minEl, new Date(prevTime), new Date(nextT), true);
-      const riseLook = getLook(satrec, observerGd, riseTime);
 
       let exitTime = null, t2 = nextT;
       while (t2 < endTime) {
@@ -10267,91 +10526,39 @@ function predictPasses(satrec, observerGd, minEl, startDate, hoursAhead, mask) {
         }
         t2 = t3;
       }
-      if (!exitTime) break;
-
-      let maxEl = 0, tPeak = riseTime.getTime(), peakAz = 0;
-      const track = [];
-      for (let tt = riseTime.getTime(); tt <= exitTime.getTime(); tt += 5000) {
-        const l = getLook(satrec, observerGd, new Date(tt), true);
-        if (l) {
-          track.push(makeTrackPoint(tt,l));
-          if (l.elevation > maxEl) { maxEl = l.elevation; tPeak = tt; peakAz = l.azimuth; }
-        }
-      }
-      const exitLook = getLook(satrec, observerGd, exitTime, true);
-      if (exitLook && track.at(-1)?.t !== +exitTime) track.push(makeTrackPoint(+exitTime,exitLook));
-      // 在最高采样点两侧细化峰值，过境图、链路曲线和导出共用同一组时间点。
-      let lo = Math.max(+riseTime, tPeak - 5000), hi = Math.min(+exitTime, tPeak + 5000);
-      for (let k=0;k<20 && hi-lo>5;k++) {
-        const tA=lo+(hi-lo)/3,tB=hi-(hi-lo)/3;
-        const a=getLook(satrec,observerGd,new Date(tA)), b=getLook(satrec,observerGd,new Date(tB));
-        if (!a || !b) break;
-        if (a.elevation<b.elevation) lo=tA; else hi=tB;
-      }
-      const ttPeak=Math.round((lo+hi)/2);
-      const refined=getLook(satrec,observerGd,new Date(ttPeak), true);
-      if (refined && refined.elevation>maxEl) {
-        maxEl=refined.elevation; peakAz=refined.azimuth; tPeak=ttPeak;
-        if (!track.some(pt=>pt.t===tPeak)) track.push(makeTrackPoint(tPeak,refined));
-        track.sort((a,b)=>a.t-b.t);
-      }
-      const duration = exitTime.getTime() - riseTime.getTime();
-
-      // 地面遮蔽：逐采样点判「仰角是否低于该方位的遮蔽角」，跨越点二分细化到秒级。
-      // 遮挡只做增量标注，不参与升降交点、过境是否成立、排序 —— 这些仍只由 minEl 决定。
-      const blockedSpans = [];
-      if (mask && mask.length) {
-        const clearAt = p => {
-          const l = getLook(satrec, observerGd, new Date(p));
-          return l ? l.elevation - maskElevationAt(mask, l.azimuth) : null;
-        };
-        let open = null, prevT = null, prevClear = true;
-        for (const pt of track) {
-          const c = clearAt(pt.t);
-          const clear = c == null || c >= 0;   // 取不到时按可接收处理，不凭空判定为遮挡
-          if (!clear && open == null) {
-            open = (prevT != null && prevClear)
-              ? binarySearchMask(satrec, observerGd, mask, new Date(prevT), new Date(pt.t), false).getTime()
-              : pt.t;
-          } else if (clear && open != null) {
-            const tEnd = (prevT != null && !prevClear)
-              ? binarySearchMask(satrec, observerGd, mask, new Date(prevT), new Date(pt.t), true).getTime()
-              : pt.t;
-            if (tEnd > open) blockedSpans.push({ t0: open, t1: tEnd });
-            open = null;
+      if (!exitTime) {
+        // 大倾角静止星在预报期内升起后持续可见至末期：同样截取最近 1 小时窗口
+        if (geoMode) {
+          const capEnd = new Date(Math.min(endTime, riseTime.getTime() + 3600 * 1000));
+          if (capEnd.getTime() > riseTime.getTime()) {
+            passes.push(buildPassRecord(satrec, observerGd, minEl, riseTime, capEnd, mask, {
+              isGeoWindow: true,
+              geoLon: getSubsatLonDeg(satrec, riseTime),
+            }));
           }
-          prevT = pt.t;
-          prevClear = clear;
         }
-        if (open != null && exitTime.getTime() > open) {
-          blockedSpans.push({ t0: open, t1: exitTime.getTime() });
-        }
+        break;
       }
-      const blockedMs = blockedSpans.reduce((s, x) => s + (x.t1 - x.t0), 0);
-      const clearMs = Math.max(0, duration - blockedMs);
 
-      passes.push({
-        riseTime, exitTime,
-        duration,
-        maxElevation: maxEl,
-        maxElevationTime: new Date(tPeak),
-        riseAzimuth: riseLook ? riseLook.azimuth : 0,
-        exitAzimuth: exitLook ? exitLook.azimuth : 0,
-        peakAzimuth: peakAz,
-        minEl,
-        track,
-        mask: mask || [],
-        blockedSpans,
-        blockedMs,
-        clearMs,
-        fullyBlocked: (mask && mask.length) ? clearMs <= 0 : false,
-      });
+      passes.push(buildPassRecord(satrec, observerGd, minEl, riseTime, exitTime, mask));
       t = t2; prevAbove = false;
     } else {
       prevAbove = above;
       t = nextT;
     }
     prevTime = t;
+  }
+
+  // 兜底：若非标准 GEO（如高轨/倾斜同步星）在整个预报窗口内始终高于起跟仰角且未产生升降交点，
+  // 同样给出最近 1 小时过境窗口，避免误报「无过境窗口」。
+  if (passes.length === 0 && stayedAboveAllWindow) {
+    const tCap = Math.min(endTime, t0 + 3600 * 1000);
+    if (tCap > t0) {
+      passes.push(buildPassRecord(satrec, observerGd, minEl, new Date(t0), new Date(tCap), mask, {
+        isGeoWindow: true,
+        geoLon: getSubsatLonDeg(satrec, new Date(t0)),
+      }));
+    }
   }
   return passes;
 }
@@ -10463,6 +10670,9 @@ function renderResults(results, params, start) {
 
   const btnExp = document.getElementById('btnExportExcel');
   if (btnExp) btnExp.disabled = flat.length === 0;
+  checkedPassIds.clear();
+  const orbitBar = document.getElementById('passOrbitExportBar');
+  if (orbitBar) orbitBar.style.display = flat.length ? 'flex' : 'none';
 
   const stNames = params.stations
     .map(s => `${escapeHtml(s.name)} ${s.lat.toFixed(2)}°,${s.lon.toFixed(2)}°`)
@@ -10489,7 +10699,7 @@ function renderResults(results, params, start) {
       const when = formatBJ(p.riseTime).slice(5, 16);
       const elevation = Math.max(4, Math.min(100, p.maxElevation / 90 * 100)).toFixed(1) + '%';
       return `<button type="button" class="opportunity-card" onclick="selectPass('${entry.id}', true)" title="查看 ${escapeHtml(displayName(entry.sat))} 的过境轨迹">
-        <span class="opportunity-time">${when}</span>
+        <span class="opportunity-time">${when}${p.isGeoWindow ? ' <span class="geo-win-badge">静止星·1h</span>' : ''}</span>
         <span class="opportunity-name">${escapeHtml(displayName(entry.sat))}</span>
         <span class="opportunity-station">${escapeHtml(entry.station.name)} · 峰值 ${p.maxElevation.toFixed(1)}°</span>
         <span class="elevation-meter" aria-label="最大仰角 ${p.maxElevation.toFixed(1)} 度"><span style="--elevation:${elevation}"></span></span>
@@ -10521,7 +10731,8 @@ function renderResults(results, params, start) {
   const hasMask = flat.some(e => e.pass.mask && e.pass.mask.length);
 
   html += `<div class="table-shell"><table><thead><tr>
-    <th>#</th><th>站址</th><th>卫星</th><th>链路</th><th>入境时间</th><th>出境时间</th>
+    <th style="width:26px;text-align:center;"><input type="checkbox" id="chkAllPasses" title="勾选/取消勾选全部圈次以批量导出轨道" onchange="toggleAllPassChecks(this.checked)"></th>
+    <th>#</th><th>站址</th><th>卫星</th><th>操作</th><th>入境时间</th><th>出境时间</th>
     <th>入境 / 最大仰角 / 出境高度 (km)</th><th>持续时间</th>${hasMask ? '<th>无遮挡时长</th>' : ''}<th>最大仰角</th><th>入境方位</th><th>出境方位</th>
   </tr></thead><tbody>`;
 
@@ -10535,11 +10746,12 @@ function renderResults(results, params, start) {
       : `<span style="color:${clearMs < p.duration * 0.5 ? '#d97706' : '#059669'}">${durationStr(clearMs)}</span>`;
     const c = p.maxElevation > 60 ? '#059669' : p.maxElevation > 30 ? '#d97706' : '#475569';
     html += `<tr id="row-${entry.id}" class="pass-row" onclick="selectPass('${entry.id}', true)">
+      <td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" class="pass-chk" data-id="${entry.id}" aria-label="选择第 ${i + 1} 圈次导出轨道" onchange="togglePassCheck('${entry.id}', this.checked)"></td>
       <td><span class="pass-tag">${i + 1}</span></td>
       <td><span style="color:#0284c7;font-weight:600;">${escapeHtml(entry.station.name)}</span></td>
       <td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${color};margin-right:7px;"></span>${escapeHtml(displayName(entry.sat))}
-        <span style="color:#64748b;font-size:0.72rem;">#${escapeHtml(entry.sat.noradId)}</span></td>
-      <td><button class="lb-open" type="button" onclick="event.stopPropagation();BudgetDesk.open(${i})">预算</button></td>
+        <span style="color:#64748b;font-size:0.72rem;">#${escapeHtml(entry.sat.noradId)}</span>${p.isGeoWindow ? ` <span class="geo-win-badge" title="静止星持续可见，本次预报给出最近 1 小时过境窗口${Number.isFinite(p.geoLon) ? '（星下点约 ' + formatGeoLonTag(p.geoLon) + '）' : ''}">静止星·1h</span>` : ''}</td>
+      <td><span class="pass-op-btns"><button class="lb-open" type="button" onclick="event.stopPropagation();BudgetDesk.open(${i})">预算</button><button class="lb-open orbit-exp" type="button" title="导出本圈次逐秒轨道数据 Excel" onclick="event.stopPropagation();exportPassOrbitExcel('${entry.id}')">导出轨道</button></span></td>
       <td class="time-cell">${formatBJWithLabel(p.riseTime)}</td>
       <td class="time-cell">${formatBJWithLabel(p.exitTime)}</td>
       <td class="heightset">${p.track[0]?.h?.toFixed(1) ?? '—'} / <strong>${p.track.find(x=>x.t===+p.maxElevationTime)?.h?.toFixed(1) ?? '—'}</strong> / ${p.track.at(-1)?.h?.toFixed(1) ?? '—'}</td>
@@ -10556,12 +10768,324 @@ function renderResults(results, params, start) {
 
   lastData = { flat, params, startMs: start.getTime() };
   buildVisualization();
+  updatePassOrbitExportUI();
+}
+
+// ==================== 目标圈次轨道文件导出（Excel） ====================
+const checkedPassIds = new Set();
+
+function updatePassOrbitExportUI() {
+  const bar = document.getElementById('passOrbitExportBar');
+  const btn = document.getElementById('btnExportSelectedOrbit');
+  const clr = document.getElementById('btnClearPassChecks');
+  const allChk = document.getElementById('chkAllPasses');
+  if (!bar || !btn) return;
+  const flat = lastData?.flat || [];
+  bar.style.display = flat.length ? 'flex' : 'none';
+  if (!flat.length) return;
+  const n = checkedPassIds.size;
+  if (n > 0) {
+    btn.textContent = `导出已选 ${n} 个圈次轨道`;
+    btn.disabled = false;
+    btn.title = `将已勾选的 ${n} 个目标圈次导出为多工作表 Excel 轨道文件`;
+    if (clr) clr.style.display = '';
+  } else if (visState.selected) {
+    const idx = flat.findIndex(e => e.id === visState.selected.id);
+    btn.textContent = idx >= 0 ? `导出第 ${idx + 1} 圈次轨道` : '导出当前圈次轨道';
+    btn.disabled = false;
+    btn.title = `导出当前选中圈次：${visState.selected.station.name} · ${displayName(visState.selected.sat)}`;
+    if (clr) clr.style.display = 'none';
+  } else {
+    btn.textContent = '导出当前圈次轨道';
+    btn.disabled = true;
+    btn.title = '请先点击或勾选目标过境圈次';
+    if (clr) clr.style.display = 'none';
+  }
+  if (allChk) {
+    allChk.checked = n > 0 && n === flat.length;
+    allChk.indeterminate = n > 0 && n < flat.length;
+  }
+}
+
+function togglePassCheck(id, checked) {
+  if (checked) checkedPassIds.add(id);
+  else checkedPassIds.delete(id);
+  updatePassOrbitExportUI();
+}
+
+function toggleAllPassChecks(checked) {
+  checkedPassIds.clear();
+  const flat = lastData?.flat || [];
+  if (checked) flat.forEach(e => checkedPassIds.add(e.id));
+  document.querySelectorAll('#results .pass-chk').forEach(cb => { cb.checked = checked; });
+  updatePassOrbitExportUI();
+}
+
+function clearCheckedPasses() {
+  toggleAllPassChecks(false);
+}
+
+function formatUTC(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ` +
+         `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+}
+
+function sanitizeFilePart(s) {
+  return String(s || '').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32) || 'pass';
+}
+
+function makeUniqueSheetName(used, raw) {
+  const base = String(raw || 'Orbit').replace(/[\\/?*[\]:]/g, '_').trim() || 'Orbit';
+  let name = base.slice(0, 31);
+  let k = 2;
+  while (used.has(name.toLowerCase())) {
+    const suffix = '_' + k++;
+    name = base.slice(0, 31 - suffix.length) + suffix;
+  }
+  used.add(name.toLowerCase());
+  return name;
+}
+
+function samplePassOrbitPoint(satrec, observerGd, ms, fGhz, mask) {
+  const date = new Date(ms);
+  const pv = satellite.propagate(satrec, date);
+  if (!pv || !pv.position) return null;
+  const gmst = satellite.gstime(date);
+  const ecf = satellite.eciToEcf(pv.position, gmst);
+  const look = satellite.ecfToLookAngles(observerGd, ecf);
+  const geo = satellite.eciToGeodetic(pv.position, gmst);
+  const elDeg = look.elevation * RAD;
+  const azDeg = ((look.azimuth * RAD) % 360 + 360) % 360;
+  const latDeg = geo.latitude * RAD;
+  const lonDeg = ((geo.longitude * RAD + 540) % 360) - 180;
+  const altKm = geo.height;
+  const rangeKm = look.rangeSat;
+  const speedKmS = pv.velocity ? Math.hypot(pv.velocity.x, pv.velocity.y, pv.velocity.z) : NaN;
+
+  // 中心差分计算径向速度 v_r (km/s) 与多普勒频移 (kHz)
+  const dtS = 0.5;
+  const lookA = getLook(satrec, observerGd, new Date(ms - dtS * 1000));
+  const lookB = getLook(satrec, observerGd, new Date(ms + dtS * 1000));
+  const rangeRate = (lookA && lookB) ? (lookB.range - lookA.range) / (2 * dtS) : NaN;
+  const dopplerKhz = Number.isFinite(rangeRate) ? (-(rangeRate / 299792.458) * (fGhz * 1e9)) / 1e3 : NaN;
+
+  // 大地 (AZ, EL) -> XY 座架 (φ₀=0° 正北，与天线指标测试工具定义一致)
+  const aRel = azDeg * DEG;
+  const elR = elDeg * DEG;
+  const yDeg = Math.asin(clamp(Math.cos(elR) * Math.cos(aRel), -1, 1)) * RAD;
+  const xDeg = Math.atan2(Math.cos(elR) * Math.sin(aRel), Math.sin(elR)) * RAD;
+
+  const blocked = isBlockedLook(elDeg, azDeg, mask);
+  return {
+    ms, date, elDeg, azDeg, xDeg, yDeg, rangeKm, rangeRate, dopplerKhz,
+    latDeg, lonDeg, altKm, speedKmS,
+    eciX: pv.position.x, eciY: pv.position.y, eciZ: pv.position.z,
+    blocked,
+  };
+}
+
+function buildPassOrbitRows(entry, stepSec) {
+  const p = entry.pass;
+  const st = entry.station;
+  const sat = getLiveSatRecord(entry.sat) || entry.sat;
+  const satrec = satellite.twoline2satrec(sat.line1, sat.line2);
+  const observerGd = { longitude: toRad(st.lon), latitude: toRad(st.lat), height: st.alt / 1000 };
+  const fGhz = (visState.selected && visState.selected.id === entry.id && DISH.rfTouched)
+    ? DISH.freqGhz
+    : (Number.isFinite(+st.freqGhz) && +st.freqGhz > 0 ? +st.freqGhz : DEFAULT_STATION.freqGhz);
+  const mask = (p.mask && p.mask.length) ? p.mask : [];
+
+  const tStart = p.riseTime.getTime();
+  const tPeak = p.maxElevationTime.getTime();
+  const tEnd = p.exitTime.getTime();
+  const stepMs = Math.max(1, Math.round(stepSec)) * 1000;
+
+  const tsSet = new Set([tStart, tPeak, tEnd]);
+  for (let t = tStart + stepMs; t < tEnd; t += stepMs) tsSet.add(t);
+  const times = Array.from(tsSet).sort((a, b) => a - b);
+
+  const hasMask = mask.length > 0;
+  const num = (v, d) => Number.isFinite(v) ? +v.toFixed(d) : null;
+  const rows = [];
+  for (const ms of times) {
+    const pt = samplePassOrbitPoint(satrec, observerGd, ms, fGhz, mask);
+    if (!pt) continue;
+    const row = {
+      '北京时间(UTC+8)': formatBJ(pt.date),
+      'UTC时间': formatUTC(pt.date),
+      '距入境(s)': num((ms - tStart) / 1000, 3),
+      '大地俯仰角EL(°)': num(pt.elDeg, 3),
+      '大地方位角AZ(°)': num(pt.azDeg, 3),
+      'XY下轴X(°)': num(pt.xDeg, 3),
+      'XY上轴Y(°)': num(pt.yDeg, 3),
+      '站星斜距(km)': num(pt.rangeKm, 3),
+      '径向速度v_r(km/s)': num(pt.rangeRate, 4),
+      [`多普勒频移@${formatFreqMhz(fGhz)}MHz(kHz)`]: num(pt.dopplerKhz, 3),
+      '星下点纬度(°)': num(pt.latDeg, 4),
+      '星下点经度(°)': num(pt.lonDeg, 4),
+      '轨道高度(km)': num(pt.altKm, 3),
+      '轨道速度(km/s)': num(pt.speedKmS, 4),
+      'ECI_X(km)': num(pt.eciX, 3),
+      'ECI_Y(km)': num(pt.eciY, 3),
+      'ECI_Z(km)': num(pt.eciZ, 3),
+    };
+    if (hasMask) row['遮挡状态'] = pt.blocked ? '地面遮挡' : '正常';
+    rows.push(row);
+  }
+  return { rows, fGhz, sat };
+}
+
+function exportPassesOrbitWorkbook(entries) {
+  if (!entries || !entries.length) {
+    setStatus('请先选择或勾选要导出轨道文件的目标圈次', 'error');
+    return;
+  }
+  const stepEl = document.getElementById('orbitExportStep');
+  const stepSec = Math.max(1, parseInt(stepEl?.value || '1', 10) || 1);
+
+  if (typeof XLSX === 'undefined') {
+    // 降级导出首条圈次 CSV
+    const { rows } = buildPassOrbitRows(entries[0], stepSec);
+    if (!rows.length) { setStatus('无法生成轨道采样点，请检查 TLE 数据', 'error'); return; }
+    const headers = Object.keys(rows[0]);
+    const lines = [headers.join(','), ...rows.map(r => headers.map(h => csvCell(r[h] ?? '')).join(','))];
+    downloadBlob(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }),
+      `轨道文件_${sanitizeFilePart(displayName(entries[0].sat))}_${exportTimestamp()}.csv`);
+    setStatus('未检测到 Excel 库，已降级导出为 CSV 轨道文件', 'success');
+    return;
+  }
+
+  const wb = XLSX.utils.book_new();
+  const usedSheets = new Set();
+  const flat = lastData?.flat || [];
+
+  const summaryRows = [];
+  const metaAoa = [['项目', '内容']];
+  if (entries.length === 1) {
+    const e = entries[0], p = e.pass, st = e.station;
+    const sat = getLiveSatRecord(e.sat) || e.sat;
+    const passIdx = flat.findIndex(x => x.id === e.id) + 1;
+    const { rows, fGhz } = buildPassOrbitRows(e, stepSec);
+    if (!rows.length) { setStatus('无法生成该圈次轨道数据，请检查 TLE', 'error'); return; }
+    metaAoa.push(
+      ['目标圈次序号', passIdx > 0 ? `#${passIdx}` : '1'],
+      ['窗口类型', p.isGeoWindow
+        ? `静止星持续可见（最近 1 小时预报窗口${Number.isFinite(p.geoLon) ? ' · 星下点约 ' + formatGeoLonTag(p.geoLon) : ''}）`
+        : '常规升降过境窗口'],
+      ['卫星名称', displayName(sat)],
+      ['NORAD 编号', sat.noradId],
+      ['站址名称', st.name],
+      ['站址坐标', `纬度 ${st.lat.toFixed(4)}°，经度 ${st.lon.toFixed(4)}°，海拔 ${st.alt} m`],
+      ['天线配置', `${st.diamM} m · ${st.band} 波段 · ${formatFreqMhz(fGhz)} MHz${st.gainDbi != null ? ` · 实测增益 ${st.gainDbi} dBi` : ''}`],
+      ['起跟仰角 (°)', st.minEl],
+      ['地面遮蔽角', maskToText(p.mask) || '无'],
+      ['数传参数', [sat.dtFreq ? sat.dtFreq + ' MHz' : '', sat.dtRate ? sat.dtRate + ' Mbps' : '', sat.dtEirp !== '' && sat.dtEirp != null ? 'EIRP ' + sat.dtEirp + ' dBW' : '', sat.dtPol ? polLabel(sat.dtPol) : ''].filter(Boolean).join(' · ') || '未配置'],
+      ['遥测参数', [sat.tlFreq ? sat.tlFreq + ' MHz' : '', sat.tlRate ? sat.tlRate + ' bps' : '', sat.tlEirp !== '' && sat.tlEirp != null ? 'EIRP ' + sat.tlEirp + ' dBW' : '', sat.tlPol ? polLabel(sat.tlPol) : ''].filter(Boolean).join(' · ') || '未配置'],
+      ['入境时间 (北京时间)', formatBJ(p.riseTime)],
+      ['入境时间 (UTC)', formatUTC(p.riseTime)],
+      ['最高仰角时刻 (北京时间)', `${formatBJ(p.maxElevationTime)}（仰角 ${p.maxElevation.toFixed(2)}°，方位 ${p.peakAzimuth.toFixed(2)}°）`],
+      ['出境时间 (北京时间)', formatBJ(p.exitTime)],
+      ['出境时间 (UTC)', formatUTC(p.exitTime)],
+      ['过境持续时长', `${durationStr(p.duration)}（${Math.round(p.duration / 1000)} 秒）`],
+      ['采样步长与点数', `${stepSec} 秒/点（含精确入境、峰值、出境点，共 ${rows.length} 点）`],
+      ['坐标系说明', '大地 A-E（正北 0° 顺时针）；XY 座架（X 轴下/Y 轴上，基准方位 φ₀=0° 正北）；星下点为 WGS84；ECI 为 TEME 坐标'],
+      ['TLE 历元 (UTC)', tleEpochUTC(sat.line1)],
+      ['TLE 第一行', sat.line1],
+      ['TLE 第二行', sat.line2]
+    );
+    const wsTrack = XLSX.utils.json_to_sheet(rows);
+    wsTrack['!cols'] = Object.keys(rows[0]).map((k, idx) => ({ wch: idx < 2 ? 21 : (k.length > 14 ? 22 : 15) }));
+    wsTrack['!autofilter'] = { ref: wsTrack['!ref'] };
+    const wsMeta = XLSX.utils.aoa_to_sheet(metaAoa);
+    wsMeta['!cols'] = [{ wch: 26 }, { wch: 78 }];
+    XLSX.utils.book_append_sheet(wb, wsTrack, makeUniqueSheetName(usedSheets, '轨道引导数据'));
+    XLSX.utils.book_append_sheet(wb, wsMeta, makeUniqueSheetName(usedSheets, '圈次与轨道根数'));
+
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const riseTag = formatBJ(p.riseTime).replace(/[^\d]/g, '').slice(0, 14);
+    const fname = `轨道文件_${sanitizeFilePart(st.name)}_${sanitizeFilePart(displayName(sat))}_${riseTag}_${stepSec}s.xlsx`;
+    downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fname);
+    setStatus(`已导出目标圈次轨道文件：${fname}（共 ${rows.length} 个采样点，步长 ${stepSec} 秒）`, 'success');
+    return;
+  }
+
+  // 多圈次批量导出：汇总工作表 + 每个目标圈次独立轨道工作表
+  const sheetPayloads = [];
+  for (const e of entries) {
+    const p = e.pass, st = e.station;
+    const passIdx = flat.findIndex(x => x.id === e.id) + 1;
+    const { rows, fGhz, sat } = buildPassOrbitRows(e, stepSec);
+    if (!rows.length) continue;
+    const sheetName = makeUniqueSheetName(usedSheets, `圈${passIdx || sheetPayloads.length + 1}_${displayName(sat)}_${st.name}`);
+    summaryRows.push({
+      '圈次序号': passIdx || sheetPayloads.length + 1,
+      '工作表名': sheetName,
+      '窗口类型': p.isGeoWindow ? '静止星·最近1小时' : '常规过境',
+      '站址': st.name,
+      '卫星': displayName(sat),
+      'NORAD编号': sat.noradId,
+      '入境时间(北京时间)': formatBJ(p.riseTime),
+      '最高仰角时刻(北京时间)': formatBJ(p.maxElevationTime),
+      '出境时间(北京时间)': formatBJ(p.exitTime),
+      '持续时间(秒)': Math.round(p.duration / 1000),
+      '最大仰角(°)': +p.maxElevation.toFixed(2),
+      '载波频率(MHz)': +formatFreqMhz(fGhz),
+      '采样点数': rows.length,
+      'TLE历元(UTC)': tleEpochUTC(sat.line1),
+      'TLE第一行': sat.line1,
+      'TLE第二行': sat.line2,
+    });
+    sheetPayloads.push({ sheetName, rows });
+  }
+  if (!sheetPayloads.length) { setStatus('所选圈次均无法生成有效轨道点，请检查 TLE', 'error'); return; }
+
+  const wsSum = XLSX.utils.json_to_sheet(summaryRows);
+  wsSum['!cols'] = [
+    { wch: 10 }, { wch: 24 }, { wch: 16 }, { wch: 14 }, { wch: 20 }, { wch: 11 },
+    { wch: 21 }, { wch: 21 }, { wch: 21 }, { wch: 12 }, { wch: 12 },
+    { wch: 14 }, { wch: 10 }, { wch: 20 }, { wch: 72 }, { wch: 72 },
+  ];
+  wsSum['!autofilter'] = { ref: wsSum['!ref'] };
+  XLSX.utils.book_append_sheet(wb, wsSum, makeUniqueSheetName(usedSheets, '已选目标圈次汇总'));
+
+  for (const { sheetName, rows } of sheetPayloads) {
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = Object.keys(rows[0]).map((k, idx) => ({ wch: idx < 2 ? 21 : (k.length > 14 ? 22 : 15) }));
+    ws['!autofilter'] = { ref: ws['!ref'] };
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  }
+
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const fname = `目标圈次轨道文件_${sheetPayloads.length}圈_${stepSec}s_${exportTimestamp()}.xlsx`;
+  downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fname);
+  setStatus(`已批量导出 ${sheetPayloads.length} 个目标圈次轨道 Excel：${fname}（步长 ${stepSec} 秒）`, 'success');
+}
+
+function exportPassOrbitExcel(passId) {
+  const entry = lastData?.flat?.find(e => e.id === passId);
+  if (!entry) { setStatus('未找到该过境圈次，请重新预报', 'error'); return; }
+  exportPassesOrbitWorkbook([entry]);
+}
+
+function exportSelectedPassesOrbitExcel() {
+  const flat = lastData?.flat || [];
+  if (!flat.length) { setStatus('暂无过境窗口 — 请先运行预报', 'error'); return; }
+  if (checkedPassIds.size > 0) {
+    const picked = flat.filter(e => checkedPassIds.has(e.id));
+    exportPassesOrbitWorkbook(picked);
+  } else if (visState.selected) {
+    exportPassesOrbitWorkbook([visState.selected]);
+  } else {
+    setStatus('请先点击或勾选目标过境圈次', 'error');
+  }
 }
 
 // ==================== 导出 Excel ====================
 function buildExportRows() {
   // 与表格一致：只有存在遮蔽角时才增加可接收相关的列
   const hasMask = lastData.flat.some(e => e.pass.mask && e.pass.mask.length);
+  const hasGeo = lastData.flat.some(e => e.pass.isGeoWindow);
   return lastData.flat.map((entry, i) => {
     const p = entry.pass;
     const row = {
@@ -10569,6 +11093,7 @@ function buildExportRows() {
       '站址': entry.station.name,
       '卫星': displayName(entry.sat),
       'NORAD编号': entry.sat.noradId,
+      ...(hasGeo ? { '窗口类型': p.isGeoWindow ? '静止星·最近1小时' : '常规过境' } : {}),
       '入境时间(北京时间)': formatBJ(p.riseTime),
       '出境时间(北京时间)': formatBJ(p.exitTime),
       '持续时间': durationStr(p.duration),
@@ -15044,6 +15569,7 @@ function selectPass(id, scrollTo) {
   document.querySelectorAll('#results tr').forEach(tr => tr.classList.remove('tr-selected'));
   const row = document.getElementById('row-' + entry.id);
   if (row) row.classList.add('tr-selected');
+  updatePassOrbitExportUI();
   BudgetDesk.onSelection();
 
   layoutVis();
@@ -20179,9 +20705,28 @@ body.budget-mode { padding:10px 14px 16px; overflow-y:auto; }
 #orbitView .drawer-sec { flex-shrink:0; }
 #orbitView .drawer-scroll .vis-grid { grid-template-columns:minmax(0,1fr) !important; }
 #orbitView .vis-grid canvas { max-width:100%; }
-#orbitView .tle-lines { max-width:100%; overflow-x:auto; }
-#orbitView .tle-line { white-space:pre; word-break:normal; overflow-wrap:normal; }
-#orbitView .tle-stats { margin-top:8px; border-top:1px solid #c8dfeb; padding-top:7px; color:#375f7b; font-size:12px; line-height:1.7; }
+#orbitView .tle-view {
+  background: linear-gradient(180deg, rgba(244, 250, 255, 0.98), rgba(235, 246, 254, 0.96)) !important;
+  border: 1px solid rgba(14, 116, 144, 0.24) !important;
+  color: #0f2942 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+#orbitView .tle-view .tle-meta-id { color: #0284c7 !important; font-weight: 600; font-family: var(--font-mono); }
+#orbitView .tle-view .tle-meta { color: #476a88 !important; }
+#orbitView .tle-view .tle-comms-sec { margin-top: 12px; border-top: 1px dashed rgba(14, 116, 144, 0.25); padding-top: 10px; }
+#orbitView .tle-view .tle-comms-title { color: #0f2942 !important; }
+#orbitView .tle-view label { color: #1e3a56 !important; font-weight: 600; }
+#orbitView .tle-view .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+#orbitView .tle-lines {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #0f2236;
+  border: 1px solid rgba(14, 116, 144, 0.22);
+}
+#orbitView .tle-line { white-space:pre; word-break:normal; overflow-wrap:normal; color: #9fd8ff; }
+#orbitView .tle-stats { margin-top:8px; border-top:1px solid #c8dfeb; padding-top:7px; color:#2c5270; font-size:12px; line-height:1.7; }
 #orbitView #stationList .sat-name { display:block; white-space:normal; }
 #orbitView #stationList .sat-orig { white-space:normal; }
 #orbitView .smline { margin:0 0 10px; gap:6px 10px; }
@@ -20202,6 +20747,31 @@ body.budget-mode { padding:10px 14px 16px; overflow-y:auto; }
 #orbitView .lb-values b { display:block; color:#eefaff; font:600 15px/1.6 var(--font-mono); overflow-wrap:anywhere; }
 #orbitView #results th, #orbitView #results td { white-space:nowrap; padding:9px 7px; }
 #orbitView #results .pass-row .lb-open { padding:3px 8px !important; }
+#orbitView #results .pass-op-btns { display:inline-flex; align-items:center; gap:5px; }
+#orbitView #results .pass-row .lb-open.orbit-exp { background:#eefdf7 !important; color:#047857 !important; border-color:#86efac !important; }
+#orbitView #results .pass-row .lb-open.orbit-exp:hover { background:#059669 !important; color:#fff !important; border-color:#059669 !important; }
+#orbitView #results .pass-chk, #orbitView #results #chkAllPasses { width:15px !important; height:15px !important; accent-color:#0284c7; cursor:pointer; vertical-align:middle; }
+#orbitView .pass-orbit-bar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px;
+  margin:0 0 10px; padding:7px 10px; border-radius:10px;
+  background:rgba(240, 249, 255, 0.9); border:1px solid rgba(14, 165, 233, 0.22);
+}
+#orbitView .pass-orbit-bar .pob-lbl { font-size:11.5px; font-weight:700; color:#0f2942; }
+#orbitView .pass-orbit-bar select {
+  width:auto !important; min-width:86px; padding:4px 8px !important; font-size:11.5px !important;
+  border-radius:7px !important; height:auto !important;
+}
+#orbitView .pass-orbit-bar .lb-open { padding:4px 10px !important; font-size:11.5px !important; }
+#orbitView .geo-win-badge {
+  display:inline-block; margin-left:4px; padding:1px 6px; border-radius:999px;
+  font-size:10.5px; font-weight:700; line-height:1.45; vertical-align:middle;
+  background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc;
+}
+#orbitView .geo-quick-box {
+  margin-top:12px; padding:10px 11px; border-radius:10px;
+  background:rgba(240, 249, 255, 0.92); border:1px solid rgba(14, 165, 233, 0.24);
+}
+#orbitView .geo-quick-box > label { color:#0369a1 !important; font-weight:700; }
 #orbitView #results .heightset { font:12px/1.5 var(--font-mono); }
 #orbitView #results .heightset strong { color:#00766e; }
 #orbitView #results .table-shell { max-width:100%; scrollbar-color:#93bfd9 #eef7fd; }
